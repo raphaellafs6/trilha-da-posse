@@ -1,0 +1,2721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Sandbox Completo para Concursos — Prática Interativa PT-BR</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --word-blue: #185abd;
+      --word-dark: #104591;
+      --word-light: #e8f0fe;
+      --ribbon-bg: #f3f2f1;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f4f6f9;
+      color: #1e293b;
+    }
+    .font-mono-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .ribbon-tab-btn {
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #334155;
+      border-bottom: 2px solid transparent;
+      transition: all 0.12s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ribbon-tab-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .ribbon-tab-btn.active {
+      color: #185abd;
+      font-weight: 700;
+      border-bottom-color: #185abd;
+      background: #ffffff;
+    }
+    .ribbon-tab-btn.file-tab {
+      background: #185abd;
+      color: #ffffff;
+      border-radius: 4px 4px 0 0;
+      margin-right: 4px;
+      font-weight: 600;
+    }
+    .ribbon-tab-btn.file-tab:hover {
+      background: #104591;
+      color: #ffffff;
+    }
+    .ribbon-group {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0 9px;
+      border-right: 1px solid #d1d5db;
+      flex-shrink: 0;
+    }
+    .ribbon-group:last-child {
+      border-right: none;
+    }
+    .ribbon-group-title {
+      font-size: 10px;
+      color: #64748b;
+      text-align: center;
+      margin-top: 4px;
+      user-select: none;
+    }
+    .ribbon-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      color: #1e293b;
+      cursor: pointer;
+      transition: background 0.1s ease;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .ribbon-btn:hover {
+      background: #e2e8f0;
+    }
+    .ribbon-btn.active {
+      background: #dbeafe;
+      color: #104591;
+      border-color: #93c5fd;
+      font-weight: 700;
+    }
+    .ribbon-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 24px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #1e293b;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.1s ease;
+    }
+    .ribbon-mini-btn:hover {
+      background: #e2e8f0;
+    }
+    .ribbon-mini-btn.active {
+      background: #dbeafe;
+      color: #104591;
+      border-color: #93c5fd;
+      font-weight: 700;
+    }
+    .swatch-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .swatch-dot:hover {
+      transform: scale(1.15);
+    }
+    .kbd-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #0f172a;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .word-desk {
+      background: #e6e8ec;
+      transition: all 0.2s ease;
+    }
+    .word-page {
+      background: #ffffff;
+      box-shadow: 0 3px 14px rgba(15, 23, 42, 0.12);
+      border: 1px solid #cbd5e1;
+      position: relative;
+      transition: all 0.2s ease;
+      overflow: hidden;
+    }
+    .word-page.gridlines-on {
+      background-image:
+        linear-gradient(to right, rgba(24, 90, 189, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(24, 90, 189, 0.08) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+    .word-page.border-box {
+      outline: 2px solid #185abd;
+      outline-offset: -10px;
+    }
+    .word-page.border-double {
+      outline: 4px double #104591;
+      outline-offset: -10px;
+    }
+    .doc-block {
+      position: relative;
+      padding: 5px 8px;
+      border-radius: 4px;
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .doc-block:hover {
+      background: rgba(24, 90, 189, 0.04);
+    }
+    .doc-block.selected {
+      background: rgba(219, 234, 254, 0.45);
+      border-left-color: #185abd;
+    }
+    .pilcrow {
+      color: #185abd;
+      font-weight: 700;
+      font-size: 11px;
+      margin-left: 3px;
+      user-select: none;
+    }
+    .watermark-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .watermark-text {
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: rgba(100, 116, 139, 0.14);
+      transform: rotate(-35deg);
+      user-select: none;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .word-ruler {
+      background: #f8fafc;
+      border-bottom: 1px solid #cbd5e1;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      font-size: 9px;
+      color: #64748b;
+      font-family: ui-monospace, monospace;
+      user-select: none;
+      overflow: hidden;
+    }
+    .toast-enter {
+      animation: slideUpFade 0.22s ease-out forwards;
+    }
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes actionFlash {
+      0% { box-shadow: 0 0 0 3px rgba(24, 90, 189, 0.35); transform: scale(1.005); }
+      100% { box-shadow: 0 0 0 0 rgba(24, 90, 189, 0); transform: scale(1); }
+    }
+    .action-flash {
+      animation: actionFlash 0.55s ease-out;
+    }
+    .columns-2 {
+      column-count: 2;
+      column-gap: 20px;
+      column-rule: 1px dashed #cbd5e1;
+    }
+    .columns-3 {
+      column-count: 3;
+      column-gap: 14px;
+      column-rule: 1px dashed #cbd5e1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Word-style Header -->
+  <header class="bg-[#185abd] text-white shadow-sm sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-md bg-white/15 border border-white/25 flex items-center justify-center font-bold text-base tracking-tight">W</div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold leading-tight">Word Sandbox Completo — Concursos (PT-BR)</h1>
+          <p class="text-[11px] text-blue-100 leading-tight">Atalhos (Ctrl/Cmd), capa, margens ABNT, sumário, cabeçalho/rodapé, quebras, revisão, impressão e mala direta</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-[#104591] p-1 rounded-lg overflow-x-auto max-w-full" aria-label="Modos de estudo">
+        <button data-tab="sandbox" class="tab-btn px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all bg-white text-[#185abd] shadow-sm whitespace-nowrap">Documento &amp; Missões</button>
+        <button data-tab="shortcuts" class="tab-btn px-2.5 py-1.5 rounded-md text-xs font-medium text-blue-100 hover:bg-white/10 transition-all whitespace-nowrap">Treino de Atalhos</button>
+        <button data-tab="traps" class="tab-btn px-2.5 py-1.5 rounded-md text-xs font-medium text-blue-100 hover:bg-white/10 transition-all whitespace-nowrap">Lab de Pegadinhas</button>
+        <button data-tab="print" class="tab-btn px-2.5 py-1.5 rounded-md text-xs font-medium text-blue-100 hover:bg-white/10 transition-all whitespace-nowrap">Impressão &amp; Mala Direta</button>
+        <button data-tab="review" class="tab-btn px-2.5 py-1.5 rounded-md text-xs font-medium text-blue-100 hover:bg-white/10 transition-all whitespace-nowrap">Revisão &amp; Estrutura</button>
+        <button data-tab="summary" class="tab-btn px-2.5 py-1.5 rounded-md text-xs font-medium text-blue-100 hover:bg-white/10 transition-all whitespace-nowrap">Resumo Completo</button>
+      </nav>
+
+      <div class="flex items-center gap-2 text-xs">
+        <span id="header-progress-pill" class="bg-white/15 border border-white/20 px-2.5 py-1 rounded-full font-medium">
+          Progresso: <strong id="mission-count-display">0/20</strong> missões
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- ==================== TAB 1: DOCUMENTO & MISSÕES ==================== -->
+    <section id="tab-sandbox" class="tab-panel space-y-3">
+      <!-- Keyboard Interceptor Status Bar -->
+      <div class="bg-[#0d3570] text-blue-50 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs shadow-sm">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="inline-flex items-center gap-1 bg-blue-500/25 border border-blue-400/40 text-blue-100 px-2 py-0.5 rounded font-semibold">
+            <i data-lucide="keyboard" class="w-3.5 h-3.5"></i> Ctrl / Cmd Ativo
+          </span>
+          <span class="text-blue-100">Ative <strong>Trava Ctrl</strong> e aperte qualquer letra (<strong>B</strong>=Salvar, <strong>N</strong>=Negrito, <strong>S</strong>=Sublinhado, <strong>T</strong>=Tudo, <strong>J</strong>=Justificar, <strong>Z</strong>=Desfazer, <strong>P</strong>=Imprimir) sem o navegador interferir!</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-ctrl-lock" type="button" class="px-2.5 py-1 rounded-md border border-blue-300/40 bg-white/10 hover:bg-white/20 font-mono-code font-bold text-[11px] transition cursor-pointer">
+            Trava Ctrl: OFF
+          </button>
+          <span id="last-shortcut-badge" class="bg-black/30 px-2.5 py-1 rounded font-mono-code text-[11px] text-blue-200">
+            Último atalho: —
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Left 8 cols: Full Word Window -->
+        <div class="lg:col-span-8 space-y-3">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Authentic 9-Tab Word Ribbon -->
+            <div class="bg-[#f3f2f1] border-b border-slate-200 px-2 pt-1.5 flex items-center justify-between flex-wrap gap-1">
+              <div class="flex items-center gap-0.5 overflow-x-auto">
+                <button data-rtab="file" class="ribbon-tab-btn file-tab">Arquivo</button>
+                <button data-rtab="home" class="ribbon-tab-btn active">Página Inicial</button>
+                <button data-rtab="insert" class="ribbon-tab-btn">Inserir</button>
+                <button data-rtab="design" class="ribbon-tab-btn">Design</button>
+                <button data-rtab="layout" class="ribbon-tab-btn">Layout</button>
+                <button data-rtab="references" class="ribbon-tab-btn">Referências</button>
+                <button data-rtab="mailings" class="ribbon-tab-btn">Correspondências</button>
+                <button data-rtab="review" class="ribbon-tab-btn">Revisão</button>
+                <button data-rtab="view" class="ribbon-tab-btn">Exibir</button>
+              </div>
+              <div class="flex items-center gap-2 pr-2 pb-1">
+                <button id="btn-undo-top" class="text-[11px] font-semibold text-slate-600 hover:text-[#185abd] px-1.5 py-0.5 rounded hover:bg-white transition cursor-pointer" title="Desfazer (Ctrl+Z)">↶ Desfazer</button>
+                <button id="btn-reset-doc" class="text-[11px] text-slate-500 hover:text-rose-600 transition cursor-pointer" title="Voltar documento ao estado inicial">Restaurar Documento</button>
+              </div>
+            </div>
+
+            <!-- Dynamic Ribbon Toolbar Content -->
+            <div id="ribbon-toolbar" class="bg-white border-b border-slate-200 px-2.5 py-2 flex items-stretch gap-1.5 overflow-x-auto min-h-[82px]"></div>
+
+            <!-- Quick Paragraph Text Editor Bar (shows selected block & lets user edit text directly) -->
+            <div class="bg-[#faf9f8] border-b border-slate-200 px-3 py-1.5 flex items-center gap-2">
+              <div id="active-block-badge" class="px-2 py-1 text-center font-mono-code text-[11px] font-bold bg-white border border-slate-300 rounded text-[#185abd] whitespace-nowrap">Parágrafo 1</div>
+              <button id="btn-quick-case" type="button" title="Alternar Maiúsculas/Minúsculas (Shift+F3)" class="px-2 py-1 text-[11px] font-semibold bg-blue-50 hover:bg-blue-100 text-[#104591] border border-blue-200 rounded transition whitespace-nowrap cursor-pointer">Aa (Shift+F3)</button>
+              <input id="block-text-input" type="text" class="flex-1 bg-white border border-slate-300 rounded px-2.5 py-1 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#185abd]/40 focus:border-[#185abd]" placeholder="Edite o texto do bloco selecionado e aperte Enter..." />
+              <button id="btn-apply-text" class="px-3 py-1 bg-[#185abd] hover:bg-[#104591] text-white text-xs font-semibold rounded transition cursor-pointer">Aplicar</button>
+            </div>
+
+            <!-- Active Mode / Formatting Banner (only when Track Changes, Mail Merge Preview, or View Mode is active) -->
+            <div id="doc-mode-banner" class="hidden bg-blue-50 border-b border-blue-200 px-3 py-1.5 text-[11px] text-[#104591] flex flex-wrap items-center justify-between gap-2"></div>
+
+            <!-- Word Workspace Canvas (Optional Navigation Pane + Ruler + Realistic Pages) -->
+            <div class="flex word-desk min-h-[430px] max-h-[540px] overflow-y-auto">
+              <!-- Optional Navigation Pane (Painel de Navegação - Guia Exibir) -->
+              <aside id="nav-pane" class="hidden w-48 shrink-0 bg-white border-r border-slate-200 p-3 space-y-2 text-xs sticky top-0 self-start min-h-full">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
+                  <span class="font-bold text-slate-700 text-[11px] uppercase tracking-wide">Navegação (Títulos)</span>
+                  <button id="btn-close-navpane" class="text-slate-400 hover:text-slate-700 text-xs cursor-pointer">✕</button>
+                </div>
+                <p class="text-[10px] text-slate-500">Mostra apenas parágrafos com estilo <strong>Título 1 / 2</strong>.</p>
+                <div id="nav-pane-list" class="space-y-1"></div>
+              </aside>
+
+              <!-- Paper Column -->
+              <div class="flex-1 p-3 sm:p-5 flex flex-col items-center gap-4 min-w-0">
+                <!-- Optional Ruler (Régua - Guia Exibir) -->
+                <div id="word-ruler-bar" class="word-ruler w-full max-w-[660px] rounded-t border border-slate-300 px-2 justify-between">
+                  <span id="ruler-left-margin" class="bg-slate-200 px-1.5 py-0.5 rounded text-[9px] font-bold text-slate-600">Esq: 2,5cm</span>
+                  <span>1 · · 2 · · 3 · · 4 · · 5 · · 6 · · 7 · · 8 · · 9 · · 10 · · 11 · · 12 · · 13 · · 14 · · 15</span>
+                  <span id="ruler-right-margin" class="bg-slate-200 px-1.5 py-0.5 rounded text-[9px] font-bold text-slate-600">Dir: 2,5cm</span>
+                </div>
+
+                <!-- Dynamic Pages Container -->
+                <div id="word-pages-container" class="w-full flex flex-col items-center gap-5"></div>
+              </div>
+            </div>
+
+            <!-- Word Status Bar & Virtual Shortcut Strip -->
+            <div class="bg-[#f3f2f1] border-t border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2.5 flex-wrap text-[11px] text-slate-600">
+                <span id="status-pages" class="font-semibold text-[#185abd]">Página 1 de 1</span>
+                <span id="status-words">0 palavras</span>
+                <span id="status-view-mode" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-medium">Layout de Impressão</span>
+                <span id="status-painter-badge" class="hidden px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold">🖌️ Pincel ativo: clique em outro parágrafo</span>
+              </div>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button data-vkey="ctrl+b" class="vkey-btn kbd-key hover:bg-blue-50 cursor-pointer" title="Salvar (PT-BR)">Ctrl+B</button>
+                <button data-vkey="ctrl+n" class="vkey-btn kbd-key hover:bg-blue-50 cursor-pointer" title="Negrito">Ctrl+N</button>
+                <button data-vkey="ctrl+i" class="vkey-btn kbd-key hover:bg-blue-50 cursor-pointer" title="Itálico">Ctrl+I</button>
+                <button data-vkey="ctrl+s" class="vkey-btn kbd-key hover:bg-blue-50 cursor-pointer" title="Sublinhado">Ctrl+S</button>
+                <button data-vkey="ctrl+j" class="vkey-btn kbd-key hover:bg-blue-50 cursor-pointer" title="Justificar">Ctrl+J</button>
+                <button data-vkey="ctrl+e" class="vkey-btn kbd-key hover:bg-blue-50 cursor-pointer" title="Centralizar">Ctrl+E</button>
+                <button data-vkey="ctrl+t" class="vkey-btn kbd-key hover:bg-blue-50 cursor-pointer" title="Selecionar Tudo">Ctrl+T</button>
+                <button data-vkey="ctrl+z" class="vkey-btn kbd-key hover:bg-blue-50 cursor-pointer" title="Desfazer">Ctrl+Z</button>
+                <button data-vkey="ctrl+p" class="vkey-btn kbd-key hover:bg-blue-50 cursor-pointer" title="Imprimir">Ctrl+P</button>
+                <button data-vkey="ctrl+enter" class="vkey-btn kbd-key hover:bg-blue-50 cursor-pointer" title="Quebra de Página">Ctrl+Enter</button>
+                <button data-vkey="f7" class="vkey-btn kbd-key hover:bg-blue-50 cursor-pointer" title="Ortografia">F7</button>
+                <button data-vkey="f12" class="vkey-btn kbd-key hover:bg-blue-50 cursor-pointer" title="Salvar Como">F12</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 4 cols: Guided Missions + Mission Map + Fixed Last Action Card -->
+        <div class="lg:col-span-4 space-y-3">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="target" class="w-4 h-4 text-[#185abd]"></i>
+                Missões Estilo Concurso
+              </h2>
+              <span id="mission-step-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-[#185abd]">1 / 20</span>
+            </div>
+
+            <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+              <div id="mission-progress-bar" class="bg-[#185abd] h-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <div id="mission-card" class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span id="mission-title" class="text-xs font-bold text-slate-900"></span>
+                <span id="mission-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Pendente</span>
+              </div>
+              <p id="mission-desc" class="text-xs text-slate-700 leading-relaxed"></p>
+              <div id="mission-hint-box" class="hidden bg-amber-50 border border-amber-200 rounded p-2 text-[11px] text-amber-900"></div>
+              <div id="mission-success-box" class="hidden bg-emerald-50 border border-emerald-200 rounded p-2 text-[11px] text-emerald-900 font-medium"></div>
+              <button id="btn-jump-target" class="text-[11px] font-semibold text-[#185abd] hover:underline cursor-pointer"></button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <button id="btn-prev-mission" class="px-2.5 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-md transition cursor-pointer">← Anterior</button>
+              <button id="btn-show-hint" class="px-2.5 py-1.5 text-xs font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-md transition cursor-pointer">Ver Dica</button>
+              <button id="btn-next-mission" class="px-2.5 py-1.5 text-xs font-medium text-white bg-[#185abd] hover:bg-[#104591] rounded-md transition cursor-pointer">Próxima →</button>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2">
+            <div class="text-xs font-bold text-slate-700">Mapa de Missões (clique para pular):</div>
+            <div id="mission-pills-grid" class="grid grid-cols-10 gap-1"></div>
+          </div>
+
+          <!-- Fixed Last Action Explanation Card (right below Mission Map so always visible!) -->
+          <div id="last-action-panel" class="bg-blue-50/80 border border-blue-200 border-l-4 border-l-[#185abd] rounded-xl px-4 py-3 shadow-sm transition-all">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div id="last-action-icon" class="mt-0.5 w-7 h-7 rounded-lg bg-[#185abd] text-white flex items-center justify-center shrink-0">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="last-action-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-100 text-[#104591]">Destaque • Última Ação</span>
+                  <span id="last-action-time" class="text-[11px] text-slate-400">Fixo na tela</span>
+                </div>
+                <div id="last-action-title" class="text-sm font-bold text-slate-900 mt-1">Pronto para praticar!</div>
+                <p id="last-action-detail" class="text-xs text-slate-700 mt-0.5 leading-relaxed">Clique em qualquer parágrafo, botão das 9 guias do Word ou atalho: a explicação completa de prova da última ação fica fixa aqui para você ler com calma.</p>
+              </div>
+            </div>
+            <div id="last-action-history-wrap" class="hidden mt-2.5 pt-2 border-t border-slate-200/80 flex items-center gap-1.5 flex-wrap">
+              <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-500 mr-1">Anteriores:</span>
+              <div id="last-action-history" class="flex items-center gap-1.5 flex-wrap"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TREINO DE ATALHOS ==================== -->
+    <section id="tab-shortcuts" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-800">Treino Ativo de Atalhos do Word (PT-BR)</h2>
+              <p class="text-xs text-slate-500">Memorize os atalhos que mais derrubam candidatos (especialmente PT-BR vs Inglês).</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">Acertos: <span id="sc-hits">0</span></span>
+              <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 font-semibold">Erros: <span id="sc-misses">0</span></span>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <span id="sc-category-tag" class="text-[11px] font-bold uppercase tracking-wider text-[#185abd] bg-blue-50 px-2.5 py-0.5 rounded-full"></span>
+              <span id="sc-counter" class="text-xs text-slate-500 font-medium"></span>
+            </div>
+            <p id="sc-question" class="text-base font-bold text-slate-900 leading-snug"></p>
+            <div id="sc-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            <div id="sc-feedback" class="hidden rounded-lg p-3 text-xs leading-relaxed"></div>
+            <div class="flex items-center justify-between pt-1">
+              <button id="btn-sc-restart" class="text-xs text-slate-500 hover:text-slate-800 underline cursor-pointer">Reiniciar treino</button>
+              <button id="btn-sc-next" class="hidden px-4 py-2 bg-[#185abd] hover:bg-[#104591] text-white text-xs font-semibold rounded-lg transition cursor-pointer">Próximo Atalho →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="notebook-pen" class="w-4 h-4 text-rose-600"></i>
+              Caderno de Erros (Texto Simples)
+            </h3>
+            <button id="btn-copy-errors" class="px-2.5 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition cursor-pointer">Copiar texto</button>
+          </div>
+          <p class="text-xs text-slate-500">Cada atalho errado entra automaticamente aqui pronto para colar no seu caderno de revisão ou flashcards.</p>
+          <textarea id="error-log-textarea" readonly rows="10" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 font-mono-code text-xs text-slate-700 leading-relaxed focus:outline-none" placeholder="Nenhum erro registrado ainda. Comece o treino ao lado!"></textarea>
+          <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-900 space-y-1">
+            <div class="font-bold">⚠️ Top 4 Pegadinhas PT-BR do Word:</div>
+            <div>• <strong>Ctrl+B</strong> = Salvar (e NÃO Negrito!)</div>
+            <div>• <strong>Ctrl+S</strong> = Sublinhado (e NÃO Salvar!)</div>
+            <div>• <strong>Ctrl+A</strong> = Abrir arquivo (e NÃO Selecionar Tudo!)</div>
+            <div>• <strong>Ctrl+T</strong> = Selecionar Tudo • <strong>Ctrl+O</strong> = Novo Documento</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: LAB DE PEGADINHAS ==================== -->
+    <section id="tab-traps" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800">Laboratório de Pegadinhas Clássicas do Word</h2>
+          <p class="text-xs text-slate-500">Clique em cada cartão para testar sua resposta e ver o comparativo exato cobrado por VUNESP, FGV, Cebraspe e INDEPAC.</p>
+        </div>
+        <div id="traps-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: IMPRESSÃO & MALA DIRETA ==================== -->
+    <section id="tab-print" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Interactive Print Simulator -->
+        <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="printer" class="w-4 h-4 text-[#185abd]"></i>
+              Simulador de Impressão (Ctrl+P) — Intervalos &amp; Opções
+            </h2>
+            <p class="text-xs text-slate-500">Treine intervalos de páginas (vírgula vs hífen), agrupamento e frente e verso.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Páginas (ex: 1,3-5,8)</label>
+              <input id="sim-print-range" type="text" value="1,3-5,8" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 font-mono-code focus:outline-none focus:ring-2 focus:ring-[#185abd]/40" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Cópias</label>
+              <input id="sim-print-copies" type="number" min="1" max="10" value="2" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Agrupamento</label>
+              <select id="sim-print-collate" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 bg-white">
+                <option value="agrupado">Agrupado (1,2,3 · 1,2,3)</option>
+                <option value="desagrupado">Desagrupado (1,1 · 2,2 · 3,3)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Lados / Folha</label>
+              <select id="sim-print-duplex" class="w-full border border-slate-300 rounded-md px-2.5 py-1.5 bg-white">
+                <option value="1">Imprimir em Apenas Um Lado</option>
+                <option value="2">Imprimir em Frente e Verso</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="sim-print-output" class="bg-blue-50 border border-blue-200 rounded-lg p-3.5 text-xs text-slate-800 space-y-1.5"></div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-700 space-y-1">
+            <div class="font-bold text-slate-900">📌 Regra de Ouro de Impressão em Provas:</div>
+            <div>• <strong>Vírgula (,)</strong> = páginas isoladas (<code class="font-mono-code">1,4</code> imprime só a 1 e a 4).</div>
+            <div>• <strong>Hífen (-)</strong> = intervalo contínuo (<code class="font-mono-code">3-5</code> imprime 3, 4 e 5).</div>
+            <div>• <strong>Agrupado</strong> imprime jogos completos na ordem (<code class="font-mono-code">1,2,3 — 1,2,3</code>); <strong>Desagrupado</strong> imprime todas as cópias da página 1 primeiro (<code class="font-mono-code">1,1 — 2,2</code>).</div>
+          </div>
+        </div>
+
+        <!-- Live Mail Merge Simulator + Integration Guide -->
+        <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="mail" class="w-4 h-4 text-[#185abd]"></i>
+              Simulador de Mala Direta (Guia Correspondências)
+            </h2>
+            <p class="text-xs text-slate-500">Entenda os 5 tipos, os campos <code class="font-mono-code">« »</code> e a integração com Excel, Outlook e Gmail.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="font-semibold text-slate-700">Tipo:</span>
+              <select id="mm-sim-type" class="border border-slate-300 rounded px-2 py-1 bg-white">
+                <option value="cartas">Cartas (1 documento por pessoa)</option>
+                <option value="diretorio">Diretório (tudo junto em 1 lista)</option>
+                <option value="email">Mensagens de E-mail</option>
+                <option value="etiquetas">Etiquetas / Envelopes</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="mm-prev-rec" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded font-semibold cursor-pointer">◀</button>
+              <span id="mm-rec-label" class="font-mono-code font-bold text-[#185abd]">1 / 3</span>
+              <button id="mm-next-rec" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded font-semibold cursor-pointer">▶</button>
+              <button id="mm-toggle-preview" class="px-2.5 py-1 bg-[#185abd] text-white rounded font-semibold cursor-pointer">Ver «Campos»</button>
+            </div>
+          </div>
+
+          <div id="mm-sim-preview" class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 text-xs leading-relaxed text-slate-800"></div>
+
+          <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-3 text-xs text-indigo-950 space-y-1.5">
+            <div class="font-bold">🔗 Integrações da Mala Direta (o que cai em prova):</div>
+            <div>• <strong>Word + Excel:</strong> o Word é o <em>Documento Principal</em> e o Excel é a <em>Fonte de Dados</em>. A Mala Direta <strong>NÃO altera</strong> a planilha original!</div>
+            <div>• <strong>Word + Outlook (Nativo):</strong> ao escolher <em>Mensagens de E-mail</em>, o Word envia automaticamente usando o <strong>Microsoft Outlook</strong> desktop como cliente padrão.</div>
+            <div>• <strong>E o Gmail?</strong> O Word não conecta direto ao Gmail Web; para enviar via conta Gmail na Mala Direta, é preciso configurar a conta Gmail dentro do Outlook (IMAP/SMTP) ou usar complementos no Google Docs/Sheets.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Impressão & Mala Direta -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+        <h3 class="text-sm font-bold text-slate-800">Quiz Rápido: Impressão &amp; Mala Direta (Estilo Banca)</h3>
+        <div id="print-quiz-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: REVISÃO & ESTRUTURA ==================== -->
+    <section id="tab-review" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="git-compare" class="w-4 h-4 text-[#185abd]"></i>
+              Simulador de Controlar Alterações (Ctrl+Shift+E)
+            </h2>
+            <p class="text-xs text-slate-500">Veja como o Word registra exclusões (tachado) e inserções (sublinhado colorido) até você Aceitar ou Rejeitar.</p>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 text-sm leading-relaxed space-y-2" id="track-changes-demo"></div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-tc-accept" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-md cursor-pointer">✓ Aceitar Alterações</button>
+            <button id="btn-tc-reject" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-md cursor-pointer">✕ Rejeitar Alterações</button>
+            <button id="btn-tc-reset" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-md cursor-pointer">Restaurar Exemplo</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="columns-2" class="w-4 h-4 text-[#185abd]"></i>
+              Quebra de Página vs Quebra de Seção (Visual)
+            </h2>
+            <p class="text-xs text-slate-500">Alterne para entender na prática por que só a <strong>Quebra de Seção</strong> permite misturar Retrato e Paisagem.</p>
+          </div>
+
+          <div class="flex gap-2">
+            <button id="btn-demo-pagebreak" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-[#185abd] text-white cursor-pointer">Quebra de Página (Ctrl+Enter)</button>
+            <button id="btn-demo-sectionbreak" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Quebra de Seção (Layout → Quebras)</button>
+          </div>
+
+          <div id="break-comparison-visual" class="bg-slate-50 border border-slate-200 rounded-lg p-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: RESUMO COMPLETO ==================== -->
+    <section id="tab-summary" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-5">
+        <div class="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Resumo Completo do Microsoft Word para Concursos (PT-BR)</h2>
+            <p class="text-xs text-slate-500">Mapa das 9 guias, extensões de arquivo, atalhos essenciais e botões <strong>Testar</strong> que aplicam na hora no documento.</p>
+          </div>
+          <button id="btn-test-toc-summary" class="px-3 py-1.5 bg-[#185abd] hover:bg-[#104591] text-white text-xs font-semibold rounded-lg cursor-pointer">Ir para o Documento →</button>
+        </div>
+
+        <!-- 9 Ribbon Tabs Map -->
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 mb-2">1. O que fica em cada Guia da Faixa de Opções (Clássico de Prova!)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs" id="summary-tabs-grid"></div>
+        </div>
+
+        <!-- File Extensions -->
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 mb-2">2. Extensões de Arquivo do Word (F12 — Salvar Como)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="text-left p-2.5 border-b border-slate-200">Extensão</th>
+                  <th class="text-left p-2.5 border-b border-slate-200">Significado</th>
+                  <th class="text-left p-2.5 border-b border-slate-200">Aceita Macros?</th>
+                  <th class="text-left p-2.5 border-b border-slate-200">Pegadinha de Prova</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="p-2.5 font-mono-code font-bold text-[#185abd]">.docx</td><td class="p-2.5">Documento padrão do Word (2007+)</td><td class="p-2.5 text-rose-600 font-semibold">Não</td><td class="p-2.5">Baseado em XML compactado (ZIP); menor e mais seguro que .doc.</td></tr>
+                <tr><td class="p-2.5 font-mono-code font-bold text-amber-700">.docm</td><td class="p-2.5">Documento habilitado para Macro</td><td class="p-2.5 text-emerald-700 font-semibold">Sim (VBA)</td><td class="p-2.5">Letra <strong>m</strong> = Macro. Salvar macro como .docx apaga o código!</td></tr>
+                <tr><td class="p-2.5 font-mono-code font-bold text-purple-700">.dotx</td><td class="p-2.5">Modelo (Template) do Word</td><td class="p-2.5 text-rose-600 font-semibold">Não</td><td class="p-2.5">Letra <strong>t</strong> = Template. Abre sempre uma cópia nova sem alterar o modelo.</td></tr>
+                <tr><td class="p-2.5 font-mono-code font-bold text-purple-900">.dotm</td><td class="p-2.5">Modelo habilitado para Macro</td><td class="p-2.5 text-emerald-700 font-semibold">Sim</td><td class="p-2.5">Template + Macro juntos.</td></tr>
+                <tr><td class="p-2.5 font-mono-code font-bold text-slate-600">.rtf / .pdf</td><td class="p-2.5">Rich Text / Portable Document</td><td class="p-2.5 text-rose-600 font-semibold">Não</td><td class="p-2.5"><strong>.rtf</strong> mantém formatação básica entre editores; <strong>.pdf</strong> preserva layout fixo.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Interactive Quick Test Triggers -->
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 mb-2">3. Testar Recursos de Prova Agora no Documento</h3>
+          <div class="flex flex-wrap gap-2" id="summary-quick-actions"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Generic Word Modal (Ctrl+P, F12, Ctrl+L, Ctrl+U, F7, Margins, etc.) -->
+  <div id="word-modal-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden">
+      <div class="bg-[#185abd] text-white px-4 py-3 flex items-center justify-between">
+        <h3 id="word-modal-title" class="text-sm font-bold">Janela do Word</h3>
+        <button id="btn-close-modal" class="text-white/80 hover:text-white text-sm font-bold px-1.5 cursor-pointer">✕</button>
+      </div>
+      <div id="word-modal-body" class="p-4 text-xs space-y-3 max-h-[75vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Floating Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // INITIAL DOCUMENT STATE & UNDO/REDO
+    // =========================================================================
+    const INITIAL_BLOCKS = [
+      {
+        id: 'b1',
+        style: 'Normal',
+        text: 'RELATÓRIO ADMINISTRATIVO — EDITAL SETEC 2026',
+        align: 'left',
+        bold: false,
+        italic: false,
+        underline: false,
+        strike: false,
+        superscript: false,
+        color: '#0f172a',
+        highlight: '',
+        listType: 'none',
+        lineSpacing: '1.15',
+        footnote: '',
+        comment: '',
+        pageBreakBefore: false,
+        sectionBreakBefore: false
+      },
+      {
+        id: 'b2',
+        style: 'Normal',
+        text: '1. Introdução e Objetivos do Concurso',
+        align: 'left',
+        bold: false,
+        italic: false,
+        underline: false,
+        strike: false,
+        superscript: false,
+        color: '#0f172a',
+        highlight: '',
+        listType: 'none',
+        lineSpacing: '1.15',
+        footnote: '',
+        comment: '',
+        pageBreakBefore: false,
+        sectionBreakBefore: false
+      },
+      {
+        id: 'b3',
+        style: 'Normal',
+        text: 'Este documento oficial apresenta as diretrizes do concurço público para Agente Administrativo, detalhando procedimentos de protocolo, redação oficial e gestão documental no setor público.',
+        align: 'left',
+        bold: false,
+        italic: false,
+        underline: false,
+        strike: false,
+        superscript: false,
+        color: '#1e293b',
+        highlight: '',
+        listType: 'none',
+        lineSpacing: '1.15',
+        footnote: '',
+        comment: '',
+        pageBreakBefore: false,
+        sectionBreakBefore: false
+      },
+      {
+        id: 'b4',
+        style: 'Normal',
+        text: '2. Normas de Formatação e Envio',
+        align: 'left',
+        bold: false,
+        italic: false,
+        underline: false,
+        strike: false,
+        superscript: false,
+        color: '#0f172a',
+        highlight: '',
+        listType: 'none',
+        lineSpacing: '1.15',
+        footnote: '',
+        comment: '',
+        pageBreakBefore: false,
+        sectionBreakBefore: false
+      },
+      {
+        id: 'b5',
+        style: 'Normal',
+        text: 'Prezado(a) candidato(a), os resultados finais serão publicados no Diário Oficial e encaminhados via Mala Direta para todos os inscritos homologados.',
+        align: 'left',
+        bold: false,
+        italic: false,
+        underline: false,
+        strike: false,
+        superscript: false,
+        color: '#1e293b',
+        highlight: '',
+        listType: 'none',
+        lineSpacing: '1.15',
+        footnote: '',
+        comment: '',
+        pageBreakBefore: false,
+        sectionBreakBefore: false
+      }
+    ];
+
+    const MAIL_RECIPIENTS = [
+      { nome: 'Ana Clara Souza', cargo: 'Agente Administrativo', orgao: 'SETEC Campinas', email: 'ana.souza@exemplo.gov.br' },
+      { nome: 'Bruno Henrique Lima', cargo: 'Técnico em Informática', orgao: 'Prefeitura de Campinas', email: 'bruno.lima@exemplo.gov.br' },
+      { nome: 'Carla Mendes Rocha', cargo: 'Analista de Gestão', orgao: 'Secretaria de Administração', email: 'carla.rocha@exemplo.gov.br' }
+    ];
+
+    const state = {
+      activeTab: 'sandbox',
+      activeRibbonTab: 'home',
+      ctrlLock: false,
+      blocks: JSON.parse(JSON.stringify(INITIAL_BLOCKS)),
+      selectedIds: new Set(['b1']),
+      activeBlockId: 'b1',
+      clipboardBlock: null,
+      painterStyle: null,
+      // Page & Document Settings
+      hasCoverPage: false,
+      hasHeader: false,
+      headerText: 'SETEC CAMPINAS — DOCUMENTO OFICIAL',
+      hasFooter: false,
+      footerText: 'Departamento de Recursos Humanos',
+      hasPageNumbers: false,
+      watermark: 'none', // none | CONFIDENCIAL | RASCUNHO
+      pageColor: '#ffffff',
+      pageBorder: 'none', // none | box | double
+      margins: 'normal', // normal | narrow | abnt
+      orientation: 'portrait', // portrait | landscape
+      section2Landscape: false,
+      columns: 1, // 1 | 2 | 3
+      hasToc: false,
+      tocUpdatedCount: 0,
+      hasTable: false,
+      showPilcrow: false,
+      showRuler: true,
+      showGridlines: false,
+      showNavPane: false,
+      viewMode: 'print', // print | read | web | draft
+      trackChanges: false,
+      mailMergeType: 'cartas',
+      mailMergePreview: false,
+      mailMergeIdx: 0,
+      // Mission tracking flags
+      usedCaseToggle: false,
+      usedSelectAllOrReplace: false,
+      usedFormatPainter: false,
+      usedSpellCheck: false,
+      usedSaveAs: false,
+      usedMailMerge: false,
+      completedMissions: new Set(),
+      currentMissionIdx: 0,
+      undoStack: [],
+      redoStack: []
+    };
+
+    const actionNoticeHistory = [];
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function pushUndo() {
+      state.undoStack.push(JSON.stringify({
+        blocks: state.blocks,
+        hasCoverPage: state.hasCoverPage,
+        hasHeader: state.hasHeader,
+        hasFooter: state.hasFooter,
+        hasPageNumbers: state.hasPageNumbers,
+        watermark: state.watermark,
+        pageColor: state.pageColor,
+        pageBorder: state.pageBorder,
+        margins: state.margins,
+        orientation: state.orientation,
+        section2Landscape: state.section2Landscape,
+        columns: state.columns,
+        hasToc: state.hasToc,
+        hasTable: state.hasTable,
+        showPilcrow: state.showPilcrow,
+        trackChanges: state.trackChanges
+      }));
+      if (state.undoStack.length > 30) state.undoStack.shift();
+      state.redoStack = [];
+    }
+
+    function applySnapshot(snapStr) {
+      const snap = JSON.parse(snapStr);
+      Object.assign(state, snap);
+      renderAll();
+    }
+
+    function performUndo() {
+      if (!state.undoStack.length) {
+        showToast('Nada para desfazer (Ctrl+Z)', 'Faça alguma edição ou formatação no documento primeiro.');
+        return;
+      }
+      state.redoStack.push(JSON.stringify({
+        blocks: state.blocks,
+        hasCoverPage: state.hasCoverPage,
+        hasHeader: state.hasHeader,
+        hasFooter: state.hasFooter,
+        hasPageNumbers: state.hasPageNumbers,
+        watermark: state.watermark,
+        pageColor: state.pageColor,
+        pageBorder: state.pageBorder,
+        margins: state.margins,
+        orientation: state.orientation,
+        section2Landscape: state.section2Landscape,
+        columns: state.columns,
+        hasToc: state.hasToc,
+        hasTable: state.hasTable,
+        showPilcrow: state.showPilcrow,
+        trackChanges: state.trackChanges
+      }));
+      applySnapshot(state.undoStack.pop());
+      showToast('Desfeito! (Ctrl+Z)', 'A última alteração no documento foi revertida.', 'success');
+    }
+
+    function performRedo() {
+      if (!state.redoStack.length) {
+        showToast('Nada para refazer (Ctrl+Y)', 'Desfaça uma ação com Ctrl+Z antes de refazer.');
+        return;
+      }
+      pushUndo();
+      applySnapshot(state.redoStack.pop());
+      showToast('Refeito! (Ctrl+Y)', 'A alteração foi reaplicada no documento.');
+    }
+
+    // =========================================================================
+    // FIXED LAST ACTION CARD + TOAST + MODAL
+    // =========================================================================
+    function renderLastActionPanel(entry, flash = true) {
+      const panel = document.getElementById('last-action-panel');
+      if (!panel || !entry) return;
+      const iconEl = document.getElementById('last-action-icon');
+      const badgeEl = document.getElementById('last-action-badge');
+      const timeEl = document.getElementById('last-action-time');
+      const titleEl = document.getElementById('last-action-title');
+      const detailEl = document.getElementById('last-action-detail');
+
+      const styles = {
+        success: {
+          panel: 'bg-emerald-50/85 border-emerald-200 border-l-emerald-600',
+          icon: 'bg-emerald-600 text-white',
+          badge: 'bg-emerald-100 text-emerald-900',
+          label: 'Destaque • Última Ação'
+        },
+        warn: {
+          panel: 'bg-amber-50/90 border-amber-200 border-l-amber-500',
+          icon: 'bg-amber-500 text-white',
+          badge: 'bg-amber-100 text-amber-900',
+          label: 'Atenção • Última Ação'
+        },
+        info: {
+          panel: 'bg-blue-50/85 border-blue-200 border-l-[#185abd]',
+          icon: 'bg-[#185abd] text-white',
+          badge: 'bg-blue-100 text-[#104591]',
+          label: 'Dica • Última Ação'
+        }
+      };
+      const st = styles[entry.type] || styles.info;
+
+      panel.className = `border border-l-4 rounded-xl px-4 py-3 shadow-sm transition-all ${st.panel}`;
+      iconEl.className = `mt-0.5 w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${st.icon}`;
+      badgeEl.className = `text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${st.badge}`;
+      badgeEl.textContent = st.label;
+      timeEl.textContent = entry.time;
+      titleEl.textContent = entry.title;
+      detailEl.textContent = entry.detail || 'Ação executada no Word Sandbox.';
+
+      if (flash) {
+        panel.classList.remove('action-flash');
+        void panel.offsetWidth;
+        panel.classList.add('action-flash');
+      }
+
+      const histWrap = document.getElementById('last-action-history-wrap');
+      const histContainer = document.getElementById('last-action-history');
+      if (actionNoticeHistory.length > 1) {
+        histWrap.classList.remove('hidden');
+        histContainer.innerHTML = '';
+        actionNoticeHistory.slice(0, 5).forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isCurrent = item === entry;
+          btn.className = isCurrent
+            ? 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-white'
+            : 'px-2 py-0.5 rounded-full text-[11px] font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer';
+          btn.textContent = item.title.length > 26 ? item.title.slice(0, 25) + '…' : item.title;
+          btn.title = item.title;
+          btn.addEventListener('click', () => renderLastActionPanel(item, false));
+          histContainer.appendChild(btn);
+        });
+      }
+    }
+
+    function showToast(title, detail, type = 'info') {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const entry = { title, detail: detail || '', type, time: timeStr };
+      actionNoticeHistory.unshift(entry);
+      if (actionNoticeHistory.length > 6) actionNoticeHistory.pop();
+      renderLastActionPanel(entry, true);
+
+      const container = document.getElementById('toast-container');
+      while (container.children.length >= 2) container.firstElementChild.remove();
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-[#104591] text-white border-blue-400',
+        warn: 'bg-amber-900 text-amber-50 border-amber-500'
+      };
+      toast.className = `toast-enter pointer-events-auto rounded-lg border px-3.5 py-2.5 shadow-lg text-xs flex items-start justify-between gap-2 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<div class="min-w-0"><div class="font-bold">${escapeHtml(title)}</div>${detail ? `<div class="opacity-90 mt-0.5 leading-snug">${escapeHtml(detail)}</div>` : ''}</div><button type="button" class="toast-close opacity-70 hover:opacity-100 text-xs leading-none px-1 shrink-0 cursor-pointer" aria-label="Fechar aviso">✕</button>`;
+      toast.querySelector('.toast-close').addEventListener('click', () => toast.remove());
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (!toast.isConnected) return;
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 6000);
+    }
+
+    function openWordModal(title, bodyHtml) {
+      document.getElementById('word-modal-title').textContent = title;
+      document.getElementById('word-modal-body').innerHTML = bodyHtml;
+      const backdrop = document.getElementById('word-modal-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeWordModal() {
+      const backdrop = document.getElementById('word-modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    document.getElementById('btn-close-modal').addEventListener('click', closeWordModal);
+    document.getElementById('word-modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'word-modal-backdrop') closeWordModal();
+    });
+
+    // =========================================================================
+    // HELPERS FOR SELECTED BLOCKS
+    // =========================================================================
+    function getSelectedBlocks() {
+      return state.blocks.filter(b => state.selectedIds.has(b.id));
+    }
+
+    function getActiveBlock() {
+      return state.blocks.find(b => b.id === state.activeBlockId) || state.blocks[0];
+    }
+
+    function selectBlock(id) {
+      if (state.painterStyle) {
+        pushUndo();
+        const target = state.blocks.find(b => b.id === id);
+        if (target) {
+          Object.assign(target, state.painterStyle);
+          state.usedFormatPainter = true;
+          showToast('Pincel de Formatação aplicado!', `A formatação copiada foi aplicada ao parágrafo selecionado. (Dica de prova: clique duplo no Pincel permite aplicar em vários trechos seguidos!)`, 'success');
+        }
+        state.painterStyle = null;
+      }
+      state.activeBlockId = id;
+      state.selectedIds = new Set([id]);
+      renderAll();
+    }
+
+    function selectAllBlocks() {
+      state.selectedIds = new Set(state.blocks.map(b => b.id));
+      state.usedSelectAllOrReplace = true;
+      showToast('Selecionar Tudo (Ctrl+T)', 'Todos os parágrafos do documento foram selecionados! Pegadinha de prova: no Word PT-BR é Ctrl+T (Ctrl+A serve para Abrir arquivo).', 'success');
+      renderAll();
+    }
+
+    // =========================================================================
+    // 9-TAB WORD RIBBON RENDERER & ACTIONS
+    // =========================================================================
+    function renderRibbon() {
+      const toolbar = document.getElementById('ribbon-toolbar');
+      const b = getActiveBlock();
+      const tab = state.activeRibbonTab;
+
+      document.querySelectorAll('.ribbon-tab-btn').forEach(btn => {
+        if (btn.dataset.rtab === 'file') return;
+        btn.classList.toggle('active', btn.dataset.rtab === tab);
+      });
+
+      if (tab === 'file') {
+        toolbar.innerHTML = `
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-act="save" class="ribbon-btn"><i data-lucide="save" class="w-4 h-4 text-[#185abd]"></i><span>Salvar (Ctrl+B)</span></button>
+              <button data-act="save_as" class="ribbon-btn"><i data-lucide="file-down" class="w-4 h-4 text-[#185abd]"></i><span>Salvar Como (F12)</span></button>
+              <button data-act="print_modal" class="ribbon-btn"><i data-lucide="printer" class="w-4 h-4 text-slate-700"></i><span>Imprimir (Ctrl+P)</span></button>
+              <button data-act="new_doc" class="ribbon-btn"><i data-lucide="file-plus" class="w-4 h-4 text-slate-700"></i><span>Novo (Ctrl+O)</span></button>
+            </div>
+            <div class="ribbon-group-title">Guia Arquivo (Backstage)</div>
+          </div>
+          <div class="flex items-center text-xs text-slate-600 px-3">
+            <span><strong>Dica de Prova:</strong> Salvar = <span class="kbd-key">Ctrl+B</span> • Salvar Como = <span class="kbd-key">F12</span> • Abrir = <span class="kbd-key">Ctrl+A</span> • Novo = <span class="kbd-key">Ctrl+O</span> • Extensões: <strong>.docx</strong> (padrão), <strong>.docm</strong> (macro), <strong>.dotx</strong> (modelo).</span>
+          </div>
+        `;
+      } else if (tab === 'home') {
+        toolbar.innerHTML = `
+          <div class="ribbon-group">
+            <div class="flex items-center gap-0.5">
+              <button data-act="copy" class="ribbon-btn" title="Copiar (Ctrl+C)"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copiar</span></button>
+              <button data-act="paste" class="ribbon-btn" title="Colar (Ctrl+V)"><i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i><span>Colar</span></button>
+              <button data-act="painter" class="ribbon-btn ${state.painterStyle ? 'active' : ''}" title="Pincel de Formatação (Ctrl+Shift+C / V)"><i data-lucide="paintbrush" class="w-3.5 h-3.5"></i><span>Pincel</span></button>
+            </div>
+            <div class="ribbon-group-title">Área de Transf.</div>
+          </div>
+
+          <div class="ribbon-group">
+            <div class="flex items-center gap-0.5">
+              <button data-act="bold" class="ribbon-mini-btn font-bold ${b.bold ? 'active' : ''}" title="Negrito (Ctrl+N)">N</button>
+              <button data-act="italic" class="ribbon-mini-btn italic font-serif ${b.italic ? 'active' : ''}" title="Itálico (Ctrl+I)">I</button>
+              <button data-act="underline" class="ribbon-mini-btn underline ${b.underline ? 'active' : ''}" title="Sublinhado (Ctrl+S)">S</button>
+              <button data-act="strike" class="ribbon-mini-btn line-through ${b.strike ? 'active' : ''}" title="Tachado">ab</button>
+              <button data-act="super" class="ribbon-mini-btn ${b.superscript ? 'active' : ''}" title="Sobrescrito">x²</button>
+              <button data-act="case_toggle" class="ribbon-mini-btn font-semibold" title="Maiúsculas/Minúsculas (Shift+F3)">Aa</button>
+              <button data-act="clear_fmt" class="ribbon-mini-btn text-rose-600" title="Limpar Toda a Formatação"><i data-lucide="eraser" class="w-3.5 h-3.5"></i></button>
+            </div>
+            <div class="flex items-center gap-1 mt-1">
+              <span class="text-[9px] text-slate-500">Cor:</span>
+              <span data-fcolor="#0f172a" class="swatch-dot" style="background:#0f172a" title="Preto"></span>
+              <span data-fcolor="#185abd" class="swatch-dot" style="background:#185abd" title="Azul Word"></span>
+              <span data-fcolor="#b91c1c" class="swatch-dot" style="background:#b91c1c" title="Vermelho"></span>
+              <span data-fcolor="#15803d" class="swatch-dot" style="background:#15803d" title="Verde"></span>
+              <span class="text-[9px] text-slate-500 ml-1">Realce:</span>
+              <span data-hl="#fef08a" class="swatch-dot" style="background:#fef08a" title="Realce Amarelo"></span>
+              <span data-hl="#bbf7d0" class="swatch-dot" style="background:#bbf7d0" title="Realce Verde"></span>
+              <span data-hl="" class="swatch-dot flex items-center justify-center text-[9px] text-slate-500 bg-white" title="Sem realce">×</span>
+            </div>
+            <div class="ribbon-group-title">Fonte</div>
+          </div>
+
+          <div class="ribbon-group">
+            <div class="flex items-center gap-0.5">
+              <button data-act="align_left" class="ribbon-mini-btn ${b.align === 'left' ? 'active' : ''}" title="Alinhar à Esquerda (Ctrl+Q)"><i data-lucide="align-left" class="w-3.5 h-3.5"></i></button>
+              <button data-act="align_center" class="ribbon-mini-btn ${b.align === 'center' ? 'active' : ''}" title="Centralizar (Ctrl+E)"><i data-lucide="align-center" class="w-3.5 h-3.5"></i></button>
+              <button data-act="align_right" class="ribbon-mini-btn ${b.align === 'right' ? 'active' : ''}" title="Alinhar à Direita (Ctrl+R)"><i data-lucide="align-right" class="w-3.5 h-3.5"></i></button>
+              <button data-act="align_justify" class="ribbon-mini-btn ${b.align === 'justify' ? 'active' : ''}" title="Justificar (Ctrl+J)"><i data-lucide="align-justify" class="w-3.5 h-3.5"></i></button>
+              <button data-act="list_bullet" class="ribbon-mini-btn ${b.listType === 'bullet' ? 'active' : ''}" title="Marcadores"><i data-lucide="list" class="w-3.5 h-3.5"></i></button>
+              <button data-act="list_number" class="ribbon-mini-btn ${b.listType === 'number' ? 'active' : ''}" title="Numeração"><i data-lucide="list-ordered" class="w-3.5 h-3.5"></i></button>
+              <button data-act="spacing" class="ribbon-mini-btn text-[10px] font-bold" title="Espaçamento entre Linhas">${b.lineSpacing}</button>
+              <button data-act="pilcrow" class="ribbon-mini-btn font-bold ${state.showPilcrow ? 'active' : ''}" title="Mostrar Tudo (¶) — caracteres não imprimíveis">¶</button>
+            </div>
+            <div class="ribbon-group-title">Parágrafo</div>
+          </div>
+
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-style="Normal" class="ribbon-btn ${b.style === 'Normal' ? 'active' : ''}"><span>Normal</span></button>
+              <button data-style="Título 1" class="ribbon-btn font-bold text-[#185abd] ${b.style === 'Título 1' ? 'active' : ''}"><span>Título 1</span></button>
+              <button data-style="Título 2" class="ribbon-btn font-semibold text-sky-700 ${b.style === 'Título 2' ? 'active' : ''}"><span>Título 2</span></button>
+            </div>
+            <div class="ribbon-group-title">Estilos (p/ Sumário)</div>
+          </div>
+
+          <div class="ribbon-group">
+            <div class="flex items-center gap-0.5">
+              <button data-act="find_modal" class="ribbon-btn" title="Localizar (Ctrl+L)"><i data-lucide="search" class="w-3.5 h-3.5"></i><span>Localizar</span></button>
+              <button data-act="replace_modal" class="ribbon-btn" title="Substituir (Ctrl+U)"><i data-lucide="replace" class="w-3.5 h-3.5"></i><span>Substituir</span></button>
+              <button data-act="select_all" class="ribbon-btn" title="Selecionar Tudo (Ctrl+T)"><i data-lucide="check-square" class="w-3.5 h-3.5"></i><span>Tudo</span></button>
+            </div>
+            <div class="ribbon-group-title">Edição</div>
+          </div>
+        `;
+      } else if (tab === 'insert') {
+        toolbar.innerHTML = `
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-act="cover_page" class="ribbon-btn ${state.hasCoverPage ? 'active' : ''}"><i data-lucide="book-open" class="w-4 h-4 text-[#185abd]"></i><span>Folha de Rosto</span></button>
+              <button data-act="page_break" class="ribbon-btn"><i data-lucide="file-minus" class="w-4 h-4 text-slate-700"></i><span>Quebra Página</span></button>
+            </div>
+            <div class="ribbon-group-title">Páginas</div>
+          </div>
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-act="insert_table" class="ribbon-btn ${state.hasTable ? 'active' : ''}"><i data-lucide="table" class="w-4 h-4 text-[#185abd]"></i><span>Tabela</span></button>
+              <button data-act="hyperlink" class="ribbon-btn"><i data-lucide="link" class="w-4 h-4 text-sky-700"></i><span>Link (Ctrl+K)</span></button>
+            </div>
+            <div class="ribbon-group-title">Tabelas &amp; Links</div>
+          </div>
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-act="header_toggle" class="ribbon-btn ${state.hasHeader ? 'active' : ''}"><i data-lucide="panel-top" class="w-4 h-4 text-[#185abd]"></i><span>Cabeçalho</span></button>
+              <button data-act="footer_toggle" class="ribbon-btn ${state.hasFooter ? 'active' : ''}"><i data-lucide="panel-bottom" class="w-4 h-4 text-[#185abd]"></i><span>Rodapé</span></button>
+              <button data-act="page_num" class="ribbon-btn ${state.hasPageNumbers ? 'active' : ''}"><i data-lucide="hash" class="w-4 h-4 text-slate-700"></i><span>Nº de Página</span></button>
+            </div>
+            <div class="ribbon-group-title">Cabeçalho e Rodapé</div>
+          </div>
+        `;
+      } else if (tab === 'design') {
+        toolbar.innerHTML = `
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-wm="none" class="ribbon-btn ${state.watermark === 'none' ? 'active' : ''}"><span>Sem Marca</span></button>
+              <button data-wm="CONFIDENCIAL" class="ribbon-btn ${state.watermark === 'CONFIDENCIAL' ? 'active' : ''}"><i data-lucide="stamp" class="w-4 h-4 text-[#185abd]"></i><span>CONFIDENCIAL</span></button>
+              <button data-wm="RASCUNHO" class="ribbon-btn ${state.watermark === 'RASCUNHO' ? 'active' : ''}"><i data-lucide="stamp" class="w-4 h-4 text-slate-600"></i><span>RASCUNHO</span></button>
+            </div>
+            <div class="ribbon-group-title">Marca d'Água (Guia Design!)</div>
+          </div>
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-pcolor="#ffffff" class="ribbon-btn ${state.pageColor === '#ffffff' ? 'active' : ''}"><span>Branco</span></button>
+              <button data-pcolor="#fffbeb" class="ribbon-btn ${state.pageColor === '#fffbeb' ? 'active' : ''}"><span>Creme</span></button>
+              <button data-pcolor="#f0f9ff" class="ribbon-btn ${state.pageColor === '#f0f9ff' ? 'active' : ''}"><span>Azul Claro</span></button>
+            </div>
+            <div class="ribbon-group-title">Cor da Página</div>
+          </div>
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-pborder="none" class="ribbon-btn ${state.pageBorder === 'none' ? 'active' : ''}"><span>Sem Borda</span></button>
+              <button data-pborder="box" class="ribbon-btn ${state.pageBorder === 'box' ? 'active' : ''}"><i data-lucide="square" class="w-4 h-4 text-[#185abd]"></i><span>Borda Caixa</span></button>
+              <button data-pborder="double" class="ribbon-btn ${state.pageBorder === 'double' ? 'active' : ''}"><i data-lucide="frame" class="w-4 h-4 text-[#104591]"></i><span>Borda Dupla</span></button>
+            </div>
+            <div class="ribbon-group-title">Bordas de Página</div>
+          </div>
+        `;
+      } else if (tab === 'layout') {
+        toolbar.innerHTML = `
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-margin="normal" class="ribbon-btn ${state.margins === 'normal' ? 'active' : ''}"><span>Normal</span><span class="text-[9px] text-slate-500">2,5cm</span></button>
+              <button data-margin="narrow" class="ribbon-btn ${state.margins === 'narrow' ? 'active' : ''}"><span>Estreita</span><span class="text-[9px] text-slate-500">1,27cm</span></button>
+              <button data-margin="abnt" class="ribbon-btn ${state.margins === 'abnt' ? 'active' : ''}"><span>ABNT</span><span class="text-[9px] text-slate-500">3/3/2/2</span></button>
+            </div>
+            <div class="ribbon-group-title">Margens</div>
+          </div>
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-orient="portrait" class="ribbon-btn ${state.orientation === 'portrait' ? 'active' : ''}"><i data-lucide="rectangle-vertical" class="w-4 h-4"></i><span>Retrato</span></button>
+              <button data-orient="landscape" class="ribbon-btn ${state.orientation === 'landscape' ? 'active' : ''}"><i data-lucide="rectangle-horizontal" class="w-4 h-4"></i><span>Paisagem</span></button>
+            </div>
+            <div class="ribbon-group-title">Orientação</div>
+          </div>
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-cols="1" class="ribbon-btn ${state.columns === 1 ? 'active' : ''}"><span>1 Col</span></button>
+              <button data-cols="2" class="ribbon-btn ${state.columns === 2 ? 'active' : ''}"><i data-lucide="columns-2" class="w-4 h-4 text-[#185abd]"></i><span>2 Colunas</span></button>
+              <button data-cols="3" class="ribbon-btn ${state.columns === 3 ? 'active' : ''}"><i data-lucide="columns-3" class="w-4 h-4"></i><span>3 Colunas</span></button>
+            </div>
+            <div class="ribbon-group-title">Colunas</div>
+          </div>
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-act="section_break" class="ribbon-btn ${state.section2Landscape ? 'active' : ''}"><i data-lucide="split-square-vertical" class="w-4 h-4 text-[#185abd]"></i><span>Quebra de Seção</span></button>
+            </div>
+            <div class="ribbon-group-title">Quebras (Seção 2)</div>
+          </div>
+        `;
+      } else if (tab === 'references') {
+        toolbar.innerHTML = `
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-act="toc_toggle" class="ribbon-btn ${state.hasToc ? 'active' : ''}"><i data-lucide="list-tree" class="w-4 h-4 text-[#185abd]"></i><span>Sumário Automático</span></button>
+              <button data-act="toc_update" class="ribbon-btn"><i data-lucide="refresh-cw" class="w-4 h-4 text-slate-700"></i><span>Atualizar (F9)</span></button>
+            </div>
+            <div class="ribbon-group-title">Sumário</div>
+          </div>
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-act="footnote" class="ribbon-btn"><i data-lucide="superscript" class="w-4 h-4 text-[#185abd]"></i><span>Inserir Nota de Rodapé</span></button>
+            </div>
+            <div class="ribbon-group-title">Notas de Rodapé</div>
+          </div>
+          <div class="flex items-center text-[11px] text-slate-600 px-3">
+            <span><strong>Pegadinha:</strong> <em>Sumário Automático</em> só puxa textos com estilo <strong>Título 1/2</strong>! E <em>Nota de Rodapé</em> fica em <strong>Referências</strong> (diferente de <em>Rodapé</em>, que fica em <strong>Inserir</strong>).</span>
+          </div>
+        `;
+      } else if (tab === 'mailings') {
+        toolbar.innerHTML = `
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-act="mm_insert_field" class="ribbon-btn"><i data-lucide="chevrons-left-right" class="w-4 h-4 text-[#185abd]"></i><span>Inserir «Campo»</span></button>
+              <button data-act="mm_preview_toggle" class="ribbon-btn ${state.mailMergePreview ? 'active' : ''}"><i data-lucide="eye" class="w-4 h-4 text-[#185abd]"></i><span>Visualizar Resultados</span></button>
+              <button data-act="mm_next_rec" class="ribbon-btn"><i data-lucide="chevron-right" class="w-4 h-4"></i><span>Próx. Destinatário</span></button>
+            </div>
+            <div class="ribbon-group-title">Mala Direta (Correspondências)</div>
+          </div>
+          <div class="flex items-center text-[11px] text-slate-600 px-3">
+            <span>Os campos usam aspas angulares <code class="font-mono-code font-bold text-[#185abd]">«Nome»</code>. Clique em <strong>Inserir «Campo»</strong> e depois em <strong>Visualizar Resultados</strong>!</span>
+          </div>
+        `;
+      } else if (tab === 'review') {
+        toolbar.innerHTML = `
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-act="spellcheck" class="ribbon-btn"><i data-lucide="spell-check" class="w-4 h-4 text-[#185abd]"></i><span>Ortografia (F7)</span></button>
+              <button data-act="word_count" class="ribbon-btn"><i data-lucide="file-text" class="w-4 h-4 text-slate-700"></i><span>Contar Palavras</span></button>
+            </div>
+            <div class="ribbon-group-title">Revisão de Texto</div>
+          </div>
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-act="add_comment" class="ribbon-btn"><i data-lucide="message-square-plus" class="w-4 h-4 text-amber-600"></i><span>Novo Comentário</span></button>
+              <button data-act="track_changes" class="ribbon-btn ${state.trackChanges ? 'active' : ''}"><i data-lucide="git-compare" class="w-4 h-4 text-rose-600"></i><span>Controlar Alt. (Ctrl+Shift+E)</span></button>
+            </div>
+            <div class="ribbon-group-title">Comentários &amp; Controle</div>
+          </div>
+        `;
+      } else if (tab === 'view') {
+        toolbar.innerHTML = `
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-vmode="print" class="ribbon-btn ${state.viewMode === 'print' ? 'active' : ''}"><i data-lucide="file" class="w-4 h-4"></i><span>Layout Impressão</span></button>
+              <button data-vmode="read" class="ribbon-btn ${state.viewMode === 'read' ? 'active' : ''}"><i data-lucide="book-open" class="w-4 h-4"></i><span>Modo Leitura</span></button>
+              <button data-vmode="web" class="ribbon-btn ${state.viewMode === 'web' ? 'active' : ''}"><i data-lucide="globe" class="w-4 h-4"></i><span>Layout Web</span></button>
+              <button data-vmode="draft" class="ribbon-btn ${state.viewMode === 'draft' ? 'active' : ''}"><i data-lucide="align-left" class="w-4 h-4"></i><span>Rascunho</span></button>
+            </div>
+            <div class="ribbon-group-title">Modos de Exibição</div>
+          </div>
+          <div class="ribbon-group">
+            <div class="flex items-center gap-1">
+              <button data-act="toggle_ruler" class="ribbon-btn ${state.showRuler ? 'active' : ''}"><i data-lucide="ruler" class="w-4 h-4"></i><span>Régua</span></button>
+              <button data-act="toggle_gridlines" class="ribbon-btn ${state.showGridlines ? 'active' : ''}"><i data-lucide="grid" class="w-4 h-4"></i><span>Linhas de Grade</span></button>
+              <button data-act="toggle_navpane" class="ribbon-btn ${state.showNavPane ? 'active' : ''}"><i data-lucide="panel-left" class="w-4 h-4 text-[#185abd]"></i><span>Painel Navegação</span></button>
+            </div>
+            <div class="ribbon-group-title">Mostrar</div>
+          </div>
+        `;
+      }
+
+      if (window.lucide) lucide.createIcons();
+      bindRibbonEvents();
+    }
+
+    function bindRibbonEvents() {
+      document.querySelectorAll('#ribbon-toolbar [data-act]').forEach(btn => {
+        btn.addEventListener('click', () => handleRibbonAction(btn.dataset.act));
+      });
+      document.querySelectorAll('#ribbon-toolbar [data-style]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pushUndo();
+          const st = btn.dataset.style;
+          getSelectedBlocks().forEach(b => { b.style = st; });
+          showToast(`Estilo "${st}" aplicado!`, st === 'Normal' ? 'Texto voltou ao estilo Normal.' : `Essencial para prova: o Sumário Automático e o Painel de Navegação leem automaticamente os estilos Título 1 e Título 2!`, 'success');
+          renderAll();
+        });
+      });
+      document.querySelectorAll('#ribbon-toolbar [data-fcolor]').forEach(el => {
+        el.addEventListener('click', () => {
+          pushUndo();
+          getSelectedBlocks().forEach(b => { b.color = el.dataset.fcolor; });
+          showToast('Cor da Fonte alterada', 'A cor do texto selecionado foi atualizada na guia Página Inicial → Fonte.');
+          renderAll();
+        });
+      });
+      document.querySelectorAll('#ribbon-toolbar [data-hl]').forEach(el => {
+        el.addEventListener('click', () => {
+          pushUndo();
+          getSelectedBlocks().forEach(b => { b.highlight = el.dataset.hl; });
+          showToast('Cor de Realce do Texto', el.dataset.hl ? 'Marca-texto aplicado! Fica na guia Página Inicial → grupo Fonte.' : 'Realce removido.');
+          renderAll();
+        });
+      });
+      document.querySelectorAll('#ribbon-toolbar [data-wm]').forEach(el => {
+        el.addEventListener('click', () => {
+          pushUndo();
+          state.watermark = el.dataset.wm;
+          showToast(`Marca d'Água: ${el.dataset.wm === 'none' ? 'Removida' : el.dataset.wm}`, 'Pegadinha clássica: Marca d\'Água, Cor da Página e Bordas de Página ficam na guia DESIGN (e não em Layout)!', 'success');
+          renderAll();
+        });
+      });
+      document.querySelectorAll('#ribbon-toolbar [data-pcolor]').forEach(el => {
+        el.addEventListener('click', () => {
+          pushUndo();
+          state.pageColor = el.dataset.pcolor;
+          showToast('Cor da Página alterada', 'Recurso da guia Design → Plano de Fundo da Página.');
+          renderAll();
+        });
+      });
+      document.querySelectorAll('#ribbon-toolbar [data-pborder]').forEach(el => {
+        el.addEventListener('click', () => {
+          pushUndo();
+          state.pageBorder = el.dataset.pborder;
+          showToast('Borda de Página atualizada', 'Recurso da guia Design → Plano de Fundo da Página (diferente de borda de parágrafo na Página Inicial).', 'success');
+          renderAll();
+        });
+      });
+      document.querySelectorAll('#ribbon-toolbar [data-margin]').forEach(el => {
+        el.addEventListener('click', () => {
+          pushUndo();
+          state.margins = el.dataset.margin;
+          const desc = {
+            normal: 'Margens Normais (2,5 cm em todos os lados).',
+            narrow: 'Margens Estreitas (1,27 cm) — cabe mais texto por página.',
+            abnt: 'Padrão ABNT aplicado! Superior: 3 cm, Esquerda: 3 cm, Inferior: 2 cm, Direita: 2 cm (guia Layout → Margens).'
+          };
+          showToast(`Margens: ${el.dataset.margin.toUpperCase()}`, desc[el.dataset.margin], 'success');
+          renderAll();
+        });
+      });
+      document.querySelectorAll('#ribbon-toolbar [data-orient]').forEach(el => {
+        el.addEventListener('click', () => {
+          pushUndo();
+          state.orientation = el.dataset.orient;
+          showToast(`Orientação: ${el.dataset.orient === 'portrait' ? 'Retrato (Vertical)' : 'Paisagem (Horizontal)'}`, 'Configurado na guia Layout → Configurar Página → Orientação.', 'success');
+          renderAll();
+        });
+      });
+      document.querySelectorAll('#ribbon-toolbar [data-cols]').forEach(el => {
+        el.addEventListener('click', () => {
+          pushUndo();
+          state.columns = Number(el.dataset.cols);
+          showToast(`Texto em ${state.columns} coluna(s)`, 'Pegadinha de prova: Colunas tipo jornal ficam na guia LAYOUT (e não na guia Inserir!).', 'success');
+          renderAll();
+        });
+      });
+      document.querySelectorAll('#ribbon-toolbar [data-vmode]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.viewMode = el.dataset.vmode;
+          const names = {
+            print: 'Layout de Impressão (Padrão: mostra margens, cabeçalhos e rodapés exatamente como sairão no papel)',
+            read: 'Modo de Leitura (Otimizado para ler em tela cheia, ocultando ferramentas de edição)',
+            web: 'Layout da Web (Texto ocupa toda a largura sem quebras de página físicas)',
+            draft: 'Rascunho (Foco só no texto rápido — NÃO exibe cabeçalhos, rodapés nem imagens flutuantes!)'
+          };
+          showToast('Modo de Exibição alterado', names[el.dataset.vmode], 'info');
+          renderAll();
+        });
+      });
+    }
+
+    function toggleCaseText(str) {
+      if (str === str.toUpperCase()) return str.toLowerCase();
+      if (str === str.toLowerCase()) return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+      return str.toUpperCase();
+    }
+
+    function handleRibbonAction(act) {
+      const sel = getSelectedBlocks();
+      const active = getActiveBlock();
+
+      if (act === 'bold') { pushUndo(); sel.forEach(b => b.bold = !b.bold); showToast('Negrito (Ctrl+N)', 'No Word em português, Negrito é Ctrl+N (Ctrl+B salva o documento!).', 'success'); }
+      else if (act === 'italic') { pushUndo(); sel.forEach(b => b.italic = !b.italic); showToast('Itálico (Ctrl+I)', 'Formatação Itálico alternada no texto selecionado.'); }
+      else if (act === 'underline') { pushUndo(); sel.forEach(b => b.underline = !b.underline); showToast('Sublinhado (Ctrl+S)', 'Pegadinha PT-BR: Ctrl+S aplica Sublinhado (e NÃO salva o arquivo!).', 'success'); }
+      else if (act === 'strike') { pushUndo(); sel.forEach(b => b.strike = !b.strike); showToast('Tachado aplicado', 'Traça uma linha no meio do texto selecionado (guia Página Inicial → Fonte).'); }
+      else if (act === 'super') { pushUndo(); sel.forEach(b => b.superscript = !b.superscript); showToast('Sobrescrito (x²)', 'Eleva o texto acima da linha base (ex: m², 1º). Atalho: Ctrl+Shift++.'); }
+      else if (act === 'case_toggle') {
+        pushUndo();
+        sel.forEach(b => b.text = toggleCaseText(b.text));
+        state.usedCaseToggle = true;
+        showToast('Maiúsculas e Minúsculas (Shift+F3)', 'Shift+F3 alterna entre TUDO MAIÚSCULO, tudo minúsculo e Primeira letra maiúscula!', 'success');
+      }
+      else if (act === 'clear_fmt') {
+        pushUndo();
+        sel.forEach(b => { b.bold = false; b.italic = false; b.underline = false; b.strike = false; b.superscript = false; b.color = '#0f172a'; b.highlight = ''; b.style = 'Normal'; });
+        showToast('Limpar Toda a Formatação', 'Remove toda formatação da seleção, deixando apenas texto sem formatação (estilo Normal).');
+      }
+      else if (act === 'align_left') { pushUndo(); sel.forEach(b => b.align = 'left'); showToast('Alinhar à Esquerda (Ctrl+Q)', 'Atalho PT-BR: Ctrl+Q alinha o parágrafo à esquerda.'); }
+      else if (act === 'align_center') { pushUndo(); sel.forEach(b => b.align = 'center'); showToast('Centralizar (Ctrl+E)', 'Atalho PT-BR: Ctrl+E centraliza o parágrafo selecionado.', 'success'); }
+      else if (act === 'align_right') { pushUndo(); sel.forEach(b => b.align = 'right'); showToast('Alinhar à Direita (Ctrl+R)', 'Atalho PT-BR: Ctrl+R (Right) alinha o parágrafo à direita.'); }
+      else if (act === 'align_justify') { pushUndo(); sel.forEach(b => b.align = 'justify'); showToast('Justificar (Ctrl+J)', 'Distribui o texto uniformemente entre as margens esquerda e direita — padrão de documentos oficiais!', 'success'); }
+      else if (act === 'list_bullet') { pushUndo(); sel.forEach(b => b.listType = b.listType === 'bullet' ? 'none' : 'bullet'); showToast('Marcadores alternados', 'Lista com marcadores (itens sem ordem obrigatória).'); }
+      else if (act === 'list_number') { pushUndo(); sel.forEach(b => b.listType = b.listType === 'number' ? 'none' : 'number'); showToast('Numeração alternada', 'Lista numerada sequencial (Página Inicial → Parágrafo).'); }
+      else if (act === 'spacing') {
+        pushUndo();
+        const cycle = { '1.0': '1.15', '1.15': '1.5', '1.5': '2.0', '2.0': '1.0' };
+        const next = cycle[active.lineSpacing] || '1.5';
+        sel.forEach(b => b.lineSpacing = next);
+        showToast(`Espaçamento entre linhas: ${next}`, 'Na ABNT o espaçamento padrão do corpo do texto é 1,5 (Ctrl+5 no Word!).');
+      }
+      else if (act === 'pilcrow') {
+        state.showPilcrow = !state.showPilcrow;
+        showToast('Mostrar Tudo (¶) — Ctrl+*', state.showPilcrow ? 'Exibindo marcas de parágrafo (¶), espaços e quebras! Pegadinha de prova: esses símbolos NÃO saem na impressão.' : 'Marcas não imprimíveis ocultadas.', 'success');
+      }
+      else if (act === 'copy') {
+        state.clipboardBlock = JSON.parse(JSON.stringify(active));
+        showToast('Copiado (Ctrl+C)', `Trecho "${active.text.slice(0, 32)}..." copiado para a Área de Transferência.`);
+      }
+      else if (act === 'paste') {
+        if (!state.clipboardBlock) { showToast('Área de transferência vazia', 'Copie um parágrafo com Ctrl+C primeiro.', 'warn'); return; }
+        pushUndo();
+        const clone = JSON.parse(JSON.stringify(state.clipboardBlock));
+        clone.id = 'b' + (Date.now() % 100000);
+        state.blocks.push(clone);
+        state.activeBlockId = clone.id;
+        state.selectedIds = new Set([clone.id]);
+        showToast('Colado (Ctrl+V)', 'Novo parágrafo colado no final do documento.');
+      }
+      else if (act === 'painter') {
+        if (state.painterStyle) {
+          state.painterStyle = null;
+          showToast('Pincel de Formatação desativado', 'Modo de cópia de estilo cancelado.');
+        } else {
+          state.painterStyle = {
+            bold: active.bold, italic: active.italic, underline: active.underline,
+            color: active.color, highlight: active.highlight, align: active.align, style: active.style
+          };
+          showToast('Pincel de Formatação ativado! (Ctrl+Shift+C)', 'Agora clique em OUTRO parágrafo para transferir exatamente essa formatação para ele!', 'info');
+        }
+      }
+      else if (act === 'select_all') { selectAllBlocks(); return; }
+      else if (act === 'find_modal') { openFindReplaceModal(false); return; }
+      else if (act === 'replace_modal') { openFindReplaceModal(true); return; }
+      else if (act === 'save') { showToast('Documento Salvo! (Ctrl+B)', 'Salvo no mesmo local e nome atual (sobrescrevendo). Para mudar nome/formato use Salvar Como (F12).', 'success'); return; }
+      else if (act === 'save_as') { openSaveAsModal(); return; }
+      else if (act === 'print_modal') { openPrintModal(); return; }
+      else if (act === 'new_doc') {
+        pushUndo();
+        state.blocks = JSON.parse(JSON.stringify(INITIAL_BLOCKS));
+        state.hasCoverPage = false; state.hasToc = false; state.hasTable = false;
+        showToast('Novo Documento (Ctrl+O)', 'No Word PT-BR, Ctrl+O cria um documento em branco (enquanto Ctrl+A abre um arquivo existente).');
+      }
+      else if (act === 'cover_page') {
+        pushUndo();
+        state.hasCoverPage = !state.hasCoverPage;
+        showToast(state.hasCoverPage ? 'Folha de Rosto (Capa) inserida!' : 'Folha de Rosto removida', 'Recurso da guia Inserir → Páginas → Folha de Rosto. Fica sempre na página 1 sem afetar o corpo do texto.', 'success');
+      }
+      else if (act === 'page_break') {
+        pushUndo();
+        const target = state.blocks.find(b => b.id === 'b4') || active;
+        target.pageBreakBefore = !target.pageBreakBefore;
+        showToast(target.pageBreakBefore ? 'Quebra de Página inserida! (Ctrl+Enter)' : 'Quebra de Página removida', 'Empurra o conteúdo para a próxima página mantendo as mesmas margens e orientação. Para mudar orientação por página, use Quebra de Seção!', 'success');
+      }
+      else if (act === 'section_break') {
+        pushUndo();
+        state.section2Landscape = !state.section2Landscape;
+        const target = state.blocks.find(b => b.id === 'b4') || active;
+        target.sectionBreakBefore = state.section2Landscape;
+        showToast(state.section2Landscape ? 'Quebra de Seção (Próxima Página) criada!' : 'Quebra de Seção removida', 'Agora a Seção 2 está em PAISAGEM independente da Seção 1! Só a Quebra de Seção (Layout → Quebras) permite misturar orientações e cabeçalhos diferentes.', 'success');
+      }
+      else if (act === 'insert_table') {
+        pushUndo();
+        state.hasTable = !state.hasTable;
+        showToast(state.hasTable ? 'Tabela inserida no documento!' : 'Tabela removida', 'Guia Inserir → Tabela. Ao clicar dentro da tabela, surgem duas guias contextuais: Design da Tabela e Layout.');
+      }
+      else if (act === 'hyperlink') {
+        pushUndo();
+        if (!active.text.includes('https://')) active.text += ' (https://www.campinas.sp.gov.br)';
+        showToast('Hiperlink inserido (Ctrl+K)', 'Atalho universal do Office para inserir link: Ctrl+K (guia Inserir → Links).');
+      }
+      else if (act === 'header_toggle') {
+        pushUndo();
+        state.hasHeader = !state.hasHeader;
+        showToast(state.hasHeader ? 'Cabeçalho ativado!' : 'Cabeçalho removido', 'Guia Inserir → Cabeçalho. Repete-se automaticamente no topo de todas as páginas da mesma seção!', 'success');
+      }
+      else if (act === 'footer_toggle') {
+        pushUndo();
+        state.hasFooter = !state.hasFooter;
+        showToast(state.hasFooter ? 'Rodapé ativado!' : 'Rodapé removido', 'Guia Inserir → Rodapé. Repete-se na parte inferior de todas as páginas (diferente de Nota de Rodapé!).', 'success');
+      }
+      else if (act === 'page_num') {
+        pushUndo();
+        state.hasPageNumbers = !state.hasPageNumbers;
+        if (state.hasPageNumbers) state.hasFooter = true;
+        showToast(state.hasPageNumbers ? 'Numeração de Página ativada!' : 'Numeração removida', 'Guia Inserir → Número de Página. Atualiza automaticamente conforme páginas são adicionadas ou removidas.', 'success');
+      }
+      else if (act === 'toc_toggle') {
+        pushUndo();
+        const headings = state.blocks.filter(b => b.style === 'Título 1' || b.style === 'Título 2');
+        if (!headings.length && !state.hasToc) {
+          showToast('Atenção: nenhum Título encontrado!', 'O Sumário Automático exige que você aplique os estilos "Título 1" ou "Título 2" nos títulos antes (guia Página Inicial → Estilos).', 'warn');
+          return;
+        }
+        state.hasToc = !state.hasToc;
+        showToast(state.hasToc ? 'Sumário Automático gerado!' : 'Sumário removido', 'Guia Referências → Sumário. Lê automaticamente todos os parágrafos marcados com Título 1 e Título 2!', 'success');
+      }
+      else if (act === 'toc_update') {
+        if (!state.hasToc) {
+          showToast('Insira o Sumário primeiro', 'Clique em "Sumário Automático" na guia Referências antes de atualizar.', 'warn');
+          return;
+        }
+        state.tocUpdatedCount++;
+        showToast('Sumário Atualizado! (F9)', 'Tecla F9 atualiza campos automáticos no Word (como Sumário e numeração). Opções: atualizar apenas números de página ou o índice inteiro.', 'success');
+      }
+      else if (act === 'footnote') {
+        pushUndo();
+        active.footnote = active.footnote ? '' : 'Conforme art. 37 da Constituição Federal e edital normativo vigente.';
+        showToast(active.footnote ? 'Nota de Rodapé (¹) inserida!' : 'Nota de Rodapé removida', 'Guia Referências → Inserir Nota de Rodapé. Fica apenas no final DA PÁGINA ATUAL para explicar um termo — NÃO confunda com Rodapé (guia Inserir)!', 'success');
+      }
+      else if (act === 'mm_insert_field') {
+        pushUndo();
+        const target = state.blocks.find(b => b.id === 'b5') || active;
+        if (!target.text.includes('«Nome»')) {
+          target.text = 'Prezado(a) «Nome», sua inscrição para o cargo de «Cargo» («Orgao») foi homologada com sucesso.';
+        }
+        state.usedMailMerge = true;
+        showToast('Campos de Mesclagem « » inseridos!', 'Os campos da Mala Direta usam aspas angulares «Nome». Clique em "Visualizar Resultados" para testar os dados da planilha Excel!', 'success');
+      }
+      else if (act === 'mm_preview_toggle') {
+        state.mailMergePreview = !state.mailMergePreview;
+        state.usedMailMerge = true;
+        showToast(state.mailMergePreview ? 'Visualizar Resultados: LIGADO' : 'Visualizar Resultados: DESLIGADO', 'Substitui os códigos «Nome» pelos registros reais da lista de destinatários sem alterar o Excel original!', 'success');
+      }
+      else if (act === 'mm_next_rec') {
+        state.mailMergeIdx = (state.mailMergeIdx + 1) % MAIL_RECIPIENTS.length;
+        state.mailMergePreview = true;
+        state.usedMailMerge = true;
+        const rec = MAIL_RECIPIENTS[state.mailMergeIdx];
+        showToast(`Destinatário ${state.mailMergeIdx + 1}/${MAIL_RECIPIENTS.length}: ${rec.nome}`, `Cargo: ${rec.cargo} — ${rec.orgao}.`, 'info');
+      }
+      else if (act === 'spellcheck') { openSpellCheckModal(); return; }
+      else if (act === 'word_count') {
+        const words = countDocumentWords();
+        const chars = state.blocks.reduce((acc, bl) => acc + bl.text.length, 0);
+        showToast(`Contar Palavras: ${words} palavras`, `Total de ${chars} caracteres e ${state.blocks.length} parágrafos (guia Revisão → Contar Palavras).`, 'info');
+        return;
+      }
+      else if (act === 'add_comment') {
+        pushUndo();
+        active.comment = active.comment ? '' : 'Revisar norma ABNT antes de enviar para publicação.';
+        showToast(active.comment ? 'Comentário adicionado na margem!' : 'Comentário removido', 'Guia Revisão → Novo Comentário. Permite anotações colaborativas sem alterar o texto principal do documento.', 'success');
+      }
+      else if (act === 'track_changes') {
+        state.trackChanges = !state.trackChanges;
+        showToast(state.trackChanges ? 'Controlar Alterações: ATIVADO (Ctrl+Shift+E)' : 'Controlar Alterações: DESATIVADO', 'Guia Revisão → Controlar Alterações. Registra visualmente toda edição feita no documento para aprovação posterior (Aceitar/Rejeitar).', 'success');
+      }
+      else if (act === 'toggle_ruler') {
+        state.showRuler = !state.showRuler;
+        showToast(`Régua: ${state.showRuler ? 'Visível' : 'Oculta'}`, 'Guia Exibir → Mostrar → Régua. Permite ajustar recuos de primeira linha, recuo deslocado e tabulações.');
+      }
+      else if (act === 'toggle_gridlines') {
+        state.showGridlines = !state.showGridlines;
+        showToast(`Linhas de Grade: ${state.showGridlines ? 'Visíveis' : 'Ocultas'}`, 'Guia Exibir → Mostrar → Linhas de Grade (auxiliam no alinhamento de objetos e NÃO são impressas).');
+      }
+      else if (act === 'toggle_navpane') {
+        state.showNavPane = !state.showNavPane;
+        showToast(`Painel de Navegação: ${state.showNavPane ? 'Aberto' : 'Fechado'}`, 'Guia Exibir → Painel de Navegação (ou Ctrl+L). Mostra a estrutura de Títulos (Título 1/2) e permite saltar rapidamente entre seções.', 'success');
+      }
+
+      renderAll();
+    }
+
+    // =========================================================================
+    // MODALS (Ctrl+L, Ctrl+U, F12, Ctrl+P, F7)
+    // =========================================================================
+    function openFindReplaceModal(isReplace) {
+      openWordModal(isReplace ? 'Localizar e Substituir (Ctrl+U)' : 'Localizar no Documento (Ctrl+L)', `
+        <p class="text-slate-600"><strong>Pegadinha PT-BR:</strong> Localizar = <span class="kbd-key">Ctrl+L</span> • Substituir = <span class="kbd-key">Ctrl+U</span> (em inglês seria Ctrl+F e Ctrl+H).</p>
+        <div class="space-y-2">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Localizar:</label>
+            <input id="modal-find-input" type="text" value="concurço" class="w-full border border-slate-300 rounded px-2.5 py-1.5" />
+          </div>
+          ${isReplace ? `
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Substituir por:</label>
+            <input id="modal-replace-input" type="text" value="concurso" class="w-full border border-slate-300 rounded px-2.5 py-1.5" />
+          </div>` : ''}
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btn-modal-exec-fr" class="px-3.5 py-1.5 bg-[#185abd] hover:bg-[#104591] text-white font-semibold rounded-md cursor-pointer">${isReplace ? 'Substituir Tudo' : 'Localizar'}</button>
+        </div>
+      `);
+      document.getElementById('btn-modal-exec-fr').addEventListener('click', () => {
+        const findStr = document.getElementById('modal-find-input').value.trim();
+        if (!findStr) return;
+        const regex = new RegExp(findStr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+        let hits = 0;
+        if (isReplace) {
+          const repStr = document.getElementById('modal-replace-input').value;
+          pushUndo();
+          state.blocks.forEach(b => {
+            const m = b.text.match(regex);
+            if (m) { hits += m.length; b.text = b.text.replace(regex, repStr); }
+          });
+          state.usedSelectAllOrReplace = true;
+          closeWordModal();
+          showToast('Substituir Tudo (Ctrl+U)', hits ? `${hits} ocorrência(s) de "${findStr}" trocadas por "${repStr}"!` : `Termo "${findStr}" não encontrado.`, hits ? 'success' : 'warn');
+          renderAll();
+        } else {
+          state.blocks.forEach(b => {
+            const m = b.text.match(regex);
+            if (m) { hits += m.length; state.activeBlockId = b.id; state.selectedIds = new Set([b.id]); }
+          });
+          closeWordModal();
+          showToast('Localizar (Ctrl+L)', hits ? `Encontrada(s) ${hits} ocorrência(s) de "${findStr}"!` : `Termo "${findStr}" não encontrado.`, hits ? 'success' : 'warn');
+          renderAll();
+        }
+      });
+    }
+
+    function openSaveAsModal() {
+      openWordModal('Salvar Como (Tecla F12) — Formatos de Arquivo', `
+        <p class="text-slate-600">Escolha o formato para ver a diferença cobrada em concursos:</p>
+        <div class="space-y-2">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nome do arquivo:</label>
+            <input id="modal-save-name" type="text" value="Relatorio_SETEC_2026" class="w-full border border-slate-300 rounded px-2.5 py-1.5" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tipo (Extensão):</label>
+            <select id="modal-save-ext" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white">
+              <option value="docx">Documento do Word (*.docx) — Padrão SEM macros</option>
+              <option value="docm">Documento Habilitado para Macro (*.docm) — COM macros VBA</option>
+              <option value="dotx">Modelo do Word (*.dotx) — Template reutilizável</option>
+              <option value="pdf">PDF (*.pdf) — Layout fixo para envio/impressão</option>
+              <option value="rtf">Formato Rich Text (*.rtf) — Compatível com outros editores</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btn-modal-save-ok" class="px-3.5 py-1.5 bg-[#185abd] hover:bg-[#104591] text-white font-semibold rounded-md cursor-pointer">Salvar Arquivo</button>
+        </div>
+      `);
+      document.getElementById('btn-modal-save-ok').addEventListener('click', () => {
+        const name = document.getElementById('modal-save-name').value.trim() || 'Documento';
+        const ext = document.getElementById('modal-save-ext').value;
+        state.usedSaveAs = true;
+        const notes = {
+          docx: 'Formato padrão XML sem macros. Se houver macros no arquivo, elas serão descartadas!',
+          docm: 'Letra "m" = Macro! Preserva scripts VBA no documento.',
+          dotx: 'Letra "t" = Template! Ao abrir um .dotx, o Word cria uma cópia nova sem sobrescrever o modelo.',
+          pdf: 'Exportado em PDF: mantém margens, fontes e quebras exatamente iguais em qualquer dispositivo.',
+          rtf: 'Rich Text Format: preserva formatação básica com alta compatibilidade entre editores.'
+        };
+        closeWordModal();
+        showToast(`Salvo como ${name}.${ext} (F12)`, notes[ext], 'success');
+        renderAll();
+      });
+    }
+
+    function openPrintModal() {
+      openWordModal('Imprimir (Ctrl+P) — Guia Arquivo → Imprimir', `
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 space-y-1 text-slate-800">
+          <div class="font-bold text-[#104591]">Resumo da Configuração Atual do Documento:</div>
+          <div>• <strong>Orientação:</strong> ${state.orientation === 'portrait' ? 'Retrato' : 'Paisagem'}${state.section2Landscape ? ' (Seção 2 em Paisagem!)' : ''}</div>
+          <div>• <strong>Margens:</strong> ${state.margins.toUpperCase()}</div>
+          <div>• <strong>Folha de Rosto:</strong> ${state.hasCoverPage ? 'Sim (Página 1)' : 'Não'} • <strong>Marca d'Água:</strong> ${state.watermark}</div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Páginas (ex: 1,3-4)</label>
+            <input id="modal-p-range" type="text" value="1-2" class="w-full border border-slate-300 rounded px-2 py-1.5 font-mono-code" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Agrupamento</label>
+            <select id="modal-p-collate" class="w-full border border-slate-300 rounded px-2 py-1.5 bg-white">
+              <option>Agrupado (1,2,3 · 1,2,3)</option>
+              <option>Desagrupado (1,1 · 2,2)</option>
+            </select>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-600"><strong>Lembrete de Prova:</strong> Símbolos de <em>Mostrar Tudo (¶)</em> e <em>Linhas de Grade</em> nunca aparecem na impressão final.</p>
+        <div class="flex justify-end gap-2">
+          <button id="btn-modal-print-ok" class="px-3.5 py-1.5 bg-[#185abd] hover:bg-[#104591] text-white font-semibold rounded-md cursor-pointer">Simular Impressão</button>
+        </div>
+      `);
+      document.getElementById('btn-modal-print-ok').addEventListener('click', () => {
+        const rng = document.getElementById('modal-p-range').value || 'Todas';
+        const col = document.getElementById('modal-p-collate').value;
+        closeWordModal();
+        showToast('Impressão simulada (Ctrl+P)', `Intervalo: ${rng} • Modo: ${col}. Para praticar intervalos complexos (vírgula vs hífen), visite a aba Impressão & Mala Direta!`, 'success');
+      });
+    }
+
+    function openSpellCheckModal() {
+      const typoBlock = state.blocks.find(b => /concurço/i.test(b.text));
+      openWordModal('Ortografia e Gramática (Tecla F7 — Guia Revisão)', typoBlock ? `
+        <div class="bg-rose-50 border border-rose-200 rounded-lg p-3 space-y-1">
+          <div class="font-bold text-rose-800">Erro ortográfico encontrado (sublinhado ondulado vermelho):</div>
+          <div class="text-slate-700">Palavra: <span class="font-mono-code font-bold text-rose-700 underline decoration-wavy">concurço</span></div>
+          <div class="text-slate-700">Sugestão do Editor: <strong class="text-emerald-700">concurso</strong></div>
+        </div>
+        <p class="text-[11px] text-slate-600"><strong>Dica de Prova:</strong> Sublinhado ondulado <strong>vermelho</strong> = erro ortográfico; <strong>azul duplo</strong> = erro gramatical ou de concordância.</p>
+        <div class="flex justify-end gap-2">
+          <button id="btn-fix-typo" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-md cursor-pointer">Corrigir para "concurso"</button>
+        </div>
+      ` : `
+        <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-emerald-900 font-semibold">
+          ✓ Verificação ortográfica e gramatical concluída! Nenhum erro encontrado.
+        </div>
+        <p class="text-[11px] text-slate-600"><strong>Dica de Prova:</strong> Tecla <span class="kbd-key">F7</span> abre o painel Editor / Ortografia e Gramática na guia <strong>Revisão</strong>.</p>
+      `);
+      state.usedSpellCheck = true;
+      const fixBtn = document.getElementById('btn-fix-typo');
+      if (fixBtn) {
+        fixBtn.addEventListener('click', () => {
+          pushUndo();
+          typoBlock.text = typoBlock.text.replace(/concurço/gi, 'concurso');
+          closeWordModal();
+          showToast('Ortografia corrigida! (F7)', '"concurço" foi corrigido para "concurso" pela ferramenta de Revisão (F7).', 'success');
+          renderAll();
+        });
+      } else {
+        renderAll();
+      }
+    }
+
+    // =========================================================================
+    // RENDER WORD PAGES, NAVIGATION PANE & STATUS BAR
+    // =========================================================================
+    function countDocumentWords() {
+      return state.blocks.reduce((sum, b) => sum + b.text.trim().split(/\s+/).filter(Boolean).length, 0);
+    }
+
+    function formatBlockText(b) {
+      let txt = b.text;
+      if (state.mailMergePreview) {
+        const rec = MAIL_RECIPIENTS[state.mailMergeIdx];
+        txt = txt.replace(/«Nome»/g, rec.nome).replace(/«Cargo»/g, rec.cargo).replace(/«Orgao»/g, rec.orgao);
+      }
+      let html = escapeHtml(txt);
+      // Highlight intentional typo in red wavy underline
+      html = html.replace(/concurço/gi, '<span class="underline decoration-wavy decoration-rose-500">concurço</span>');
+      // Highlight merge fields
+      html = html.replace(/(«[^»]+»)/g, '<span class="bg-blue-100 text-[#104591] font-mono-code font-bold px-1 rounded">$1</span>');
+      if (state.showPilcrow) {
+        html = html.replace(/ /g, '<span class="text-sky-400">·</span>') + '<span class="pilcrow">¶</span>';
+      }
+      return html;
+    }
+
+    function getMarginPadding() {
+      if (state.margins === 'narrow') return '18px 20px';
+      if (state.margins === 'abnt') return '34px 24px 24px 36px';
+      return '28px 30px';
+    }
+
+    function renderDocumentPages() {
+      const container = document.getElementById('word-pages-container');
+      container.innerHTML = '';
+
+      // Ruler & Nav Pane visibility
+      document.getElementById('word-ruler-bar').classList.toggle('hidden', !state.showRuler || state.viewMode === 'read');
+      const rulerMargins = {
+        normal: ['Esq: 2,5cm', 'Dir: 2,5cm'],
+        narrow: ['Esq: 1,27cm', 'Dir: 1,27cm'],
+        abnt: ['Esq/Sup: 3cm', 'Dir/Inf: 2cm']
+      }[state.margins];
+      document.getElementById('ruler-left-margin').textContent = rulerMargins[0];
+      document.getElementById('ruler-right-margin').textContent = rulerMargins[1];
+
+      const navPane = document.getElementById('nav-pane');
+      navPane.classList.toggle('hidden', !state.showNavPane);
+      if (state.showNavPane) {
+        const navList = document.getElementById('nav-pane-list');
+        const headings = state.blocks.filter(b => b.style === 'Título 1' || b.style === 'Título 2');
+        navList.innerHTML = headings.length
+          ? headings.map(h => `<button data-nav-id="${h.id}" class="w-full text-left px-2 py-1 rounded hover:bg-blue-50 text-[#185abd] ${h.style === 'Título 2' ? 'pl-4 text-[11px]' : 'font-semibold text-xs'} truncate cursor-pointer">${escapeHtml(h.text)}</button>`).join('')
+          : '<div class="text-[11px] text-slate-400 italic">Aplique Título 1 ou Título 2 em um parágrafo para aparecer aqui.</div>';
+        navList.querySelectorAll('[data-nav-id]').forEach(btn => {
+          btn.addEventListener('click', () => selectBlock(btn.dataset.navId));
+        });
+      }
+
+      // Mode Banner
+      const banner = document.getElementById('doc-mode-banner');
+      const bannerParts = [];
+      if (state.trackChanges) bannerParts.push('🔴 Controlar Alterações ATIVO (Ctrl+Shift+E)');
+      if (state.mailMergePreview) bannerParts.push(`✉️ Prévia Mala Direta: ${MAIL_RECIPIENTS[state.mailMergeIdx].nome} (${state.mailMergeIdx + 1}/${MAIL_RECIPIENTS.length})`);
+      if (state.viewMode !== 'print') bannerParts.push(`👁️ Modo: ${state.viewMode.toUpperCase()}`);
+      if (bannerParts.length) {
+        banner.classList.remove('hidden');
+        banner.innerHTML = `<div class="flex flex-wrap gap-3 font-semibold">${bannerParts.map(p => `<span>${p}</span>`).join('')}</div>`;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // Split blocks into pages based on pageBreakBefore / sectionBreakBefore
+      const pages = [];
+      let currentPage = { blocks: [], isSection2: false };
+      state.blocks.forEach((b, idx) => {
+        if (idx > 0 && (b.pageBreakBefore || b.sectionBreakBefore)) {
+          pages.push(currentPage);
+          currentPage = { blocks: [b], isSection2: Boolean(b.sectionBreakBefore) };
+        } else {
+          currentPage.blocks.push(b);
+        }
+      });
+      pages.push(currentPage);
+
+      const totalPages = pages.length + (state.hasCoverPage ? 1 : 0);
+      const borderClass = state.pageBorder === 'box' ? 'border-box' : state.pageBorder === 'double' ? 'border-double' : '';
+      const gridClass = state.showGridlines ? 'gridlines-on' : '';
+
+      // Optional Cover Page (Folha de Rosto)
+      if (state.hasCoverPage) {
+        const cover = document.createElement('div');
+        cover.className = `word-page w-full max-w-[660px] rounded-sm ${borderClass} ${gridClass}`;
+        cover.style.backgroundColor = state.pageColor;
+        cover.style.padding = '36px 40px';
+        cover.innerHTML = `
+          <div class="border-l-4 border-[#185abd] pl-5 py-6 space-y-3">
+            <div class="text-[11px] font-bold uppercase tracking-widest text-[#185abd]">Folha de Rosto (Capa) — Guia Inserir</div>
+            <div class="text-2xl font-extrabold text-slate-900 leading-tight">RELATÓRIO ADMINISTRATIVO OFICIAL</div>
+            <div class="text-sm text-slate-600">Preparação para Concursos Públicos — Padrão Microsoft Word</div>
+            <div class="pt-6 text-xs text-slate-500">Campinas, SP • 2026</div>
+          </div>
+          <div class="mt-4 text-[10px] text-right text-slate-400">Página 1 (Capa — geralmente sem numeração na ABNT)</div>
+        `;
+        container.appendChild(cover);
+      }
+
+      // Render content pages
+      pages.forEach((pg, pIdx) => {
+        const pageNum = pIdx + 1 + (state.hasCoverPage ? 1 : 0);
+        const isLandscape = pg.isSection2 ? state.section2Landscape : state.orientation === 'landscape';
+        const maxWidthClass = state.viewMode === 'web' ? 'max-w-full' : isLandscape ? 'max-w-[760px]' : 'max-w-[660px]';
+
+        const pageEl = document.createElement('div');
+        pageEl.className = `word-page w-full ${maxWidthClass} rounded-sm ${borderClass} ${gridClass}`;
+        pageEl.style.backgroundColor = state.pageColor;
+        pageEl.style.padding = state.viewMode === 'draft' ? '16px 20px' : getMarginPadding();
+
+        let innerHtml = '';
+
+        // Watermark
+        if (state.watermark !== 'none' && state.viewMode !== 'draft') {
+          innerHtml += `<div class="watermark-layer"><span class="watermark-text">${escapeHtml(state.watermark)}</span></div>`;
+        }
+
+        // Section badge
+        if (pg.isSection2) {
+          innerHtml += `<div class="mb-2 text-[10px] font-bold uppercase tracking-wider text-purple-700 bg-purple-50 border border-purple-200 rounded px-2 py-0.5 inline-block">✂️ Seção 2 — ${isLandscape ? 'Paisagem (Independente!)' : 'Retrato'}</div>`;
+        } else if (pIdx > 0) {
+          innerHtml += `<div class="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#185abd] bg-blue-50 border border-blue-200 rounded px-2 py-0.5 inline-block">📄 Quebra de Página (Ctrl+Enter)</div>`;
+        }
+
+        // Header (hidden in Draft mode!)
+        if (state.hasHeader && state.viewMode !== 'draft') {
+          innerHtml += `<div class="relative z-10 border-b border-dashed border-slate-300 pb-1.5 mb-3 flex items-center justify-between text-[10px] text-slate-500"><span>${escapeHtml(state.headerText)}</span><span class="italic">Cabeçalho</span></div>`;
+        }
+
+        // Auto-TOC on first content page
+        if (pIdx === 0 && state.hasToc) {
+          const headings = state.blocks.filter(b => b.style === 'Título 1' || b.style === 'Título 2');
+          innerHtml += `
+            <div class="relative z-10 mb-4 bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wide text-[#185abd]">Sumário Automático</span>
+                <span class="text-[10px] text-slate-400">Atualizado ${state.tocUpdatedCount > 0 ? `(F9 ×${state.tocUpdatedCount})` : 'via Estilos'}</span>
+              </div>
+              ${headings.map((h, i) => `
+                <div class="flex items-center justify-between text-xs ${h.style === 'Título 2' ? 'pl-4 text-slate-600' : 'font-semibold text-slate-800'}">
+                  <span class="truncate">${escapeHtml(h.text)}</span>
+                  <span class="font-mono-code text-slate-400 ml-2">........ ${i === 0 ? pageNum : totalPages}</span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        // Body blocks wrapper (supports 1, 2 or 3 columns!)
+        const colsClass = state.columns === 2 ? 'columns-2' : state.columns === 3 ? 'columns-3' : 'space-y-1.5';
+        innerHtml += `<div class="relative z-10 ${colsClass}">`;
+
+        pg.blocks.forEach((b, bIdx) => {
+          const isSel = state.selectedIds.has(b.id);
+          const styleClasses = b.style === 'Título 1'
+            ? 'text-base font-extrabold text-[#185abd] pt-1'
+            : b.style === 'Título 2'
+              ? 'text-sm font-bold text-sky-800 pt-0.5'
+              : 'text-[13px]';
+          const alignStyle = `text-align:${b.align}; line-height:${b.lineSpacing}; color:${b.color};`;
+          const decos = [
+            b.bold ? 'font-weight:700;' : '',
+            b.italic ? 'font-style:italic;' : '',
+            b.underline ? 'text-decoration:underline;' : '',
+            b.strike ? 'text-decoration:line-through;' : '',
+            b.highlight ? `background-color:${b.highlight};` : ''
+          ].join('');
+          const prefix = b.listType === 'bullet' ? '<span class="mr-1.5 font-bold text-[#185abd]">•</span>' : b.listType === 'number' ? `<span class="mr-1.5 font-bold text-[#185abd]">${bIdx + 1}.</span>` : '';
+          const footnoteSup = b.footnote ? '<sup class="text-[#185abd] font-bold ml-0.5">1</sup>' : '';
+          const textRendered = b.superscript ? `<sup>${formatBlockText(b)}</sup>` : formatBlockText(b);
+
+          innerHtml += `
+            <div data-block-id="${b.id}" class="doc-block break-inside-avoid ${styleClasses} ${isSel ? 'selected' : ''}" style="${alignStyle}">
+              <span style="${decos}">${prefix}${textRendered}${footnoteSup}</span>
+              ${state.trackChanges && isSel ? '<span class="ml-1.5 text-[10px] font-semibold text-rose-600 bg-rose-50 px-1 rounded border border-rose-200">Revisão ativa</span>' : ''}
+              ${b.comment ? `<div class="mt-1 bg-amber-50 border border-amber-300 rounded px-2 py-1 text-[10px] text-amber-900">💬 <strong>Comentário:</strong> ${escapeHtml(b.comment)}</div>` : ''}
+            </div>
+          `;
+        });
+        innerHtml += `</div>`;
+
+        // Optional Inserted Table on first content page
+        if (pIdx === 0 && state.hasTable) {
+          innerHtml += `
+            <div class="relative z-10 mt-3 overflow-x-auto">
+              <table class="w-full text-[11px] border-collapse border border-slate-300">
+                <thead class="bg-[#185abd] text-white">
+                  <tr><th class="border border-slate-300 px-2 py-1 text-left">Cargo</th><th class="border border-slate-300 px-2 py-1 text-left">Vagas</th><th class="border border-slate-300 px-2 py-1 text-left">Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="border border-slate-300 px-2 py-1">Agente Administrativo</td><td class="border border-slate-300 px-2 py-1">12</td><td class="border border-slate-300 px-2 py-1">Homologado</td></tr>
+                  <tr class="bg-slate-50"><td class="border border-slate-300 px-2 py-1">Suporte Técnico</td><td class="border border-slate-300 px-2 py-1">04</td><td class="border border-slate-300 px-2 py-1">Em análise</td></tr>
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        // Footnotes on this page
+        const pageFootnotes = pg.blocks.filter(b => b.footnote);
+        if (pageFootnotes.length) {
+          innerHtml += `
+            <div class="relative z-10 mt-4 pt-2 border-t border-slate-400 w-2/3 text-[10px] text-slate-600 space-y-0.5">
+              ${pageFootnotes.map((fn, i) => `<div><strong>${i + 1}</strong> ${escapeHtml(fn.footnote)} <span class="text-[#185abd] font-semibold">(Nota de Rodapé — só nesta página)</span></div>`).join('')}
+            </div>
+          `;
+        }
+
+        // Footer (hidden in Draft mode!)
+        if ((state.hasFooter || state.hasPageNumbers) && state.viewMode !== 'draft') {
+          innerHtml += `
+            <div class="relative z-10 border-t border-dashed border-slate-300 pt-1.5 mt-4 flex items-center justify-between text-[10px] text-slate-500">
+              <span>${state.hasFooter ? escapeHtml(state.footerText) : ''}</span>
+              <span>${state.hasPageNumbers ? `Página ${pageNum} de ${totalPages}` : 'Rodapé'}</span>
+            </div>
+          `;
+        }
+
+        pageEl.innerHTML = innerHtml;
+        container.appendChild(pageEl);
+      });
+
+      // Bind block selection clicks
+      container.querySelectorAll('[data-block-id]').forEach(el => {
+        el.addEventListener('click', () => selectBlock(el.dataset.blockId));
+      });
+
+      // Sync quick text bar & status bar
+      const active = getActiveBlock();
+      const activeIdx = state.blocks.findIndex(b => b.id === active.id) + 1;
+      document.getElementById('active-block-badge').textContent = state.selectedIds.size > 1 ? `Todos (${state.selectedIds.size})` : `Parágrafo ${activeIdx} (${active.style})`;
+      const inp = document.getElementById('block-text-input');
+      if (document.activeElement !== inp) inp.value = active.text;
+
+      document.getElementById('status-pages').textContent = `Página 1 de ${totalPages}`;
+      document.getElementById('status-words').textContent = `${countDocumentWords()} palavras`;
+      const modeLabels = { print: 'Layout de Impressão', read: 'Modo de Leitura', web: 'Layout da Web', draft: 'Rascunho' };
+      document.getElementById('status-view-mode').textContent = modeLabels[state.viewMode];
+      document.getElementById('status-painter-badge').classList.toggle('hidden', !state.painterStyle);
+    }
+
+    // =========================================================================
+    // 20 GUIDED MISSIONS
+    // =========================================================================
+    const MISSIONS = [
+      { id: 'w1', title: 'Missão 1: Negrito em PT-BR (Ctrl+N)', targetBlock: 'b1', desc: 'Aplique Negrito no Parágrafo 1 (título principal) usando Ctrl+N ou o botão N.', hint: 'Clique no Parágrafo 1 e aperte N na guia Página Inicial (ou ative Trava Ctrl e aperte N).', tip: 'No Word PT-BR, Negrito é Ctrl+N (Ctrl+B salva!).', check: () => state.blocks[0].bold },
+      { id: 'w2', title: 'Missão 2: Alinhamento Justificado (Ctrl+J)', targetBlock: 'b3', desc: 'Selecione o Parágrafo 3 e aplique alinhamento Justificado (Ctrl+J).', hint: 'Clique no Parágrafo 3 e clique no ícone Justificar ou aperte Ctrl+J.', tip: 'Ctrl+J alinha o texto nas duas margens — muito cobrado em redação oficial.', check: () => state.blocks[2].align === 'justify' },
+      { id: 'w3', title: 'Missão 3: Centralizar Título (Ctrl+E)', targetBlock: 'b1', desc: 'Centralize o Parágrafo 1 usando Ctrl+E ou o botão Centralizar.', hint: 'Selecione o Parágrafo 1 e aperte Ctrl+E.', tip: 'Alinhamentos PT-BR: Ctrl+Q (Esquerda), Ctrl+E (Centralizar), Ctrl+R (Direita), Ctrl+J (Justificar).', check: () => state.blocks[0].align === 'center' },
+      { id: 'w4', title: 'Missão 4: Maiúsculas/Minúsculas (Shift+F3)', targetBlock: 'b1', desc: 'Alterne entre maiúsculas e minúsculas usando o botão Aa (Shift+F3).', hint: 'Clique no botão "Aa (Shift+F3)" na barra de texto ou na guia Página Inicial.', tip: 'Shift+F3 alterna entre MAIÚSCULAS, minúsculas e Primeira maiúscula.', check: () => state.usedCaseToggle },
+      { id: 'w5', title: 'Missão 5: Selecionar Tudo (Ctrl+T) ou Substituir (Ctrl+U)', targetBlock: 'b3', desc: 'Selecione todo o documento (Ctrl+T) OU substitua "concurço" por "concurso" via Ctrl+U.', hint: 'Clique em "Tudo" ou "Substituir" na guia Página Inicial → Edição.', tip: 'Ctrl+T seleciona tudo; Ctrl+L localiza; Ctrl+U substitui.', check: () => state.usedSelectAllOrReplace },
+      { id: 'w6', title: 'Missão 6: Pincel de Formatação', targetBlock: 'b2', desc: 'Copie a formatação de um parágrafo e aplique em outro usando o Pincel.', hint: 'Clique em "Pincel" na Página Inicial e depois clique em outro parágrafo.', tip: 'Atalho do Pincel: Ctrl+Shift+C (copiar formato) e Ctrl+Shift+V (colar formato).', check: () => state.usedFormatPainter },
+      { id: 'w7', title: 'Missão 7: Mostrar Tudo (¶)', targetBlock: 'b1', desc: 'Ative o botão Mostrar Tudo (¶) para ver marcas de parágrafo e espaços.', hint: 'Clique no botão ¶ na guia Página Inicial → Parágrafo.', tip: 'Caracteres não imprimíveis (¶) aparecem só na tela e NÃO saem na impressão!', check: () => state.showPilcrow },
+      { id: 'w8', title: 'Missão 8: Estilo Título 1 (Base do Sumário)', targetBlock: 'b2', desc: 'Aplique o estilo "Título 1" no Parágrafo 2 ("1. Introdução...").', hint: 'Clique no Parágrafo 2 e clique em "Título 1" no grupo Estilos (Página Inicial).', tip: 'Sem estilos de Título (Título 1, Título 2), o Sumário Automático não funciona!', check: () => state.blocks.some(b => b.style === 'Título 1') },
+      { id: 'w9', title: 'Missão 9: Inserir Folha de Rosto (Capa)', targetBlock: 'b1', desc: 'Vá na guia Inserir e adicione uma Folha de Rosto (Capa) ao documento.', hint: 'Clique na guia Inserir → Folha de Rosto.', tip: 'Folha de Rosto fica em Inserir → Páginas.', check: () => state.hasCoverPage },
+      { id: 'w10', title: 'Missão 10: Cabeçalho + Rodapé com Nº de Página', targetBlock: 'b1', desc: 'Na guia Inserir, ative o Cabeçalho e o Número de Página no rodapé.', hint: 'Guia Inserir → clique em "Cabeçalho" e depois em "Nº de Página".', tip: 'Cabeçalho e Rodapé se repetem em todas as páginas da mesma seção.', check: () => state.hasHeader && state.hasPageNumbers },
+      { id: 'w11', title: 'Missão 11: Quebra de Página (Ctrl+Enter)', targetBlock: 'b4', desc: 'Insira uma Quebra de Página usando Ctrl+Enter ou Inserir → Quebra Página.', hint: 'Aperte o botão Ctrl+Enter na barra inferior ou vá em Inserir → Quebra Página.', tip: 'Ctrl+Enter envia o texto para a próxima página mantendo a mesma formatação da seção.', check: () => state.blocks.some(b => b.pageBreakBefore) },
+      { id: 'w12', title: 'Missão 12: Margens Padrão ABNT (Layout)', targetBlock: 'b1', desc: 'Configure as margens do documento para o padrão ABNT (3/3/2/2 cm).', hint: 'Vá na guia Layout → grupo Margens → clique em ABNT.', tip: 'ABNT: 3 cm (Superior e Esquerda) e 2 cm (Inferior e Direita). Fica na guia Layout!', check: () => state.margins === 'abnt' },
+      { id: 'w13', title: 'Missão 13: Dividir em 2 Colunas (Layout)', targetBlock: 'b3', desc: 'Formate o corpo do texto em 2 Colunas (estilo jornal/boletim).', hint: 'Vá na guia Layout → Colunas → clique em "2 Colunas".', tip: 'Pegadinha clássica: Colunas fica em LAYOUT (e não em Inserir).', check: () => state.columns >= 2 },
+      { id: 'w14', title: 'Missão 14: Marca d\'Água ou Borda de Página (Design)', targetBlock: 'b1', desc: 'Vá na guia Design e aplique uma Marca d\'Água (CONFIDENCIAL) ou Borda de Página.', hint: 'Clique na guia Design → escolha CONFIDENCIAL ou Borda Caixa.', tip: 'Pegadinha recorrente: Marca d\'Água, Cor da Página e Borda de Página ficam na guia DESIGN!', check: () => state.watermark !== 'none' || state.pageBorder !== 'none' },
+      { id: 'w15', title: 'Missão 15: Quebra de Seção (Seção 2 em Paisagem)', targetBlock: 'b4', desc: 'Na guia Layout, insira uma Quebra de Seção para deixar a Seção 2 em Paisagem.', hint: 'Guia Layout → clique em "Quebra de Seção".', tip: 'Só a Quebra de Seção permite ter páginas em Retrato e Paisagem no mesmo arquivo!', check: () => state.section2Landscape },
+      { id: 'w16', title: 'Missão 16: Sumário Automático (Referências)', targetBlock: 'b2', desc: 'Com ao menos um "Título 1" aplicado, vá em Referências e gere o Sumário Automático.', hint: 'Se ainda não aplicou Título 1 no Parágrafo 2, aplique primeiro; depois vá em Referências → Sumário Automático.', tip: 'Sumário Automático fica em Referências e é atualizado com a tecla F9.', check: () => state.hasToc },
+      { id: 'w17', title: 'Missão 17: Inserir Nota de Rodapé (Referências)', targetBlock: 'b3', desc: 'Selecione o Parágrafo 3 e insira uma Nota de Rodapé (¹) pela guia Referências.', hint: 'Clique no Parágrafo 3 → guia Referências → Inserir Nota de Rodapé.', tip: 'Nota de Rodapé (Referências) aparece só na página da citação; Rodapé (Inserir) repete em todas!', check: () => state.blocks.some(b => Boolean(b.footnote)) },
+      { id: 'w18', title: 'Missão 18: Revisão — Ortografia (F7) ou Controlar Alterações', targetBlock: 'b3', desc: 'Execute a verificação ortográfica (F7) OU ative Controlar Alterações (Ctrl+Shift+E).', hint: 'Vá na guia Revisão e clique em "Ortografia (F7)" ou "Controlar Alt.".', tip: 'F7 verifica ortografia/gramática; Ctrl+Shift+E liga o Controle de Alterações.', check: () => state.usedSpellCheck || state.trackChanges },
+      { id: 'w19', title: 'Missão 19: Comentário ou Painel de Navegação (Exibir)', targetBlock: 'b3', desc: 'Adicione um Novo Comentário (Revisão) OU abra o Painel de Navegação (Exibir).', hint: 'Guia Exibir → Painel Navegação (ou guia Revisão → Novo Comentário).', tip: 'Painel de Navegação mostra os títulos do documento na lateral esquerda.', check: () => state.showNavPane || state.blocks.some(b => Boolean(b.comment)) },
+      { id: 'w20', title: 'Missão 20: Mala Direta («Campos») ou Salvar Como (F12)', targetBlock: 'b5', desc: 'Vá em Correspondências e insira/visualize «Campos» OU abra Salvar Como (F12) e salve em .docx/.docm.', hint: 'Clique em Correspondências → Inserir «Campo» (ou aperte F12 na barra de atalhos).', tip: 'Mala Direta usa «Campos» em Correspondências; F12 abre Salvar Como (.docx/.docm/.dotx).', check: () => state.usedMailMerge || state.usedSaveAs }
+    ];
+
+    function evaluateMissions() {
+      MISSIONS.forEach(m => {
+        if (m.check()) state.completedMissions.add(m.id);
+      });
+      const count = state.completedMissions.size;
+      document.getElementById('mission-count-display').textContent = `${count}/${MISSIONS.length}`;
+      document.getElementById('mission-progress-bar').style.width = `${Math.round((count / MISSIONS.length) * 100)}%`;
+
+      const m = MISSIONS[state.currentMissionIdx];
+      const done = state.completedMissions.has(m.id);
+      document.getElementById('mission-step-badge').textContent = `${state.currentMissionIdx + 1} / ${MISSIONS.length}`;
+      document.getElementById('mission-title').textContent = m.title;
+      document.getElementById('mission-desc').textContent = m.desc;
+      document.getElementById('mission-status-pill').textContent = done ? 'Concluída ✓' : 'Pendente';
+      document.getElementById('mission-status-pill').className = done
+        ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+        : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+
+      const sBox = document.getElementById('mission-success-box');
+      if (done) {
+        sBox.classList.remove('hidden');
+        sBox.textContent = `✓ Missão concluída! Dica de prova: ${m.tip}`;
+      } else {
+        sBox.classList.add('hidden');
+      }
+
+      const jumpBtn = document.getElementById('btn-jump-target');
+      const idx = state.blocks.findIndex(b => b.id === m.targetBlock) + 1;
+      jumpBtn.textContent = `Selecionar Parágrafo ${idx || 1}`;
+      jumpBtn.onclick = () => selectBlock(m.targetBlock);
+
+      // Render Mission Map Pills
+      const pills = document.getElementById('mission-pills-grid');
+      pills.innerHTML = '';
+      MISSIONS.forEach((ms, i) => {
+        const isDone = state.completedMissions.has(ms.id);
+        const isCurr = i === state.currentMissionIdx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = i + 1;
+        btn.title = ms.title;
+        btn.className = `h-7 rounded text-[11px] font-bold border transition cursor-pointer ${
+          isCurr ? 'border-2 border-[#185abd] bg-blue-50 text-[#185abd]'
+          : isDone ? 'bg-[#185abd] text-white border-[#185abd]'
+          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+        }`;
+        btn.addEventListener('click', () => {
+          state.currentMissionIdx = i;
+          document.getElementById('mission-hint-box').classList.add('hidden');
+          evaluateMissions();
+        });
+        pills.appendChild(btn);
+      });
+    }
+
+    document.getElementById('btn-prev-mission').addEventListener('click', () => {
+      state.currentMissionIdx = (state.currentMissionIdx - 1 + MISSIONS.length) % MISSIONS.length;
+      document.getElementById('mission-hint-box').classList.add('hidden');
+      evaluateMissions();
+    });
+    document.getElementById('btn-next-mission').addEventListener('click', () => {
+      state.currentMissionIdx = (state.currentMissionIdx + 1) % MISSIONS.length;
+      document.getElementById('mission-hint-box').classList.add('hidden');
+      evaluateMissions();
+    });
+    document.getElementById('btn-show-hint').addEventListener('click', () => {
+      const box = document.getElementById('mission-hint-box');
+      box.textContent = MISSIONS[state.currentMissionIdx].hint;
+      box.classList.toggle('hidden');
+    });
+
+    // =========================================================================
+    // KEYBOARD INTERCEPTOR & TRAVA CTRL
+    // =========================================================================
+    function updateCtrlLockUI() {
+      const btn = document.getElementById('btn-ctrl-lock');
+      btn.textContent = state.ctrlLock ? 'Trava Ctrl: ON (Aperte a letra!)' : 'Trava Ctrl: OFF';
+      btn.className = state.ctrlLock
+        ? 'px-2.5 py-1 rounded-md border border-amber-300 bg-amber-400 text-slate-900 font-mono-code font-bold text-[11px] transition cursor-pointer'
+        : 'px-2.5 py-1 rounded-md border border-blue-300/40 bg-white/10 hover:bg-white/20 font-mono-code font-bold text-[11px] transition cursor-pointer';
+    }
+
+    document.getElementById('btn-ctrl-lock').addEventListener('click', (e) => {
+      state.ctrlLock = !state.ctrlLock;
+      e.currentTarget.blur();
+      updateCtrlLockUI();
+      showToast(state.ctrlLock ? 'Trava Ctrl ATIVADA' : 'Trava Ctrl DESATIVADA', state.ctrlLock ? 'Agora aperte só a letra (B, N, I, S, T, J, E, Q, R, Z, P, U, L) sem o navegador roubar o atalho!' : 'Atalhos voltaram ao modo Ctrl/Cmd + tecla.');
+    });
+
+    function dispatchShortcut(combo) {
+      document.getElementById('last-shortcut-badge').textContent = `Último atalho: ${combo.toUpperCase()}`;
+      const map = {
+        'ctrl+b': () => handleRibbonAction('save'),
+        'ctrl+n': () => handleRibbonAction('bold'),
+        'ctrl+i': () => handleRibbonAction('italic'),
+        'ctrl+s': () => handleRibbonAction('underline'),
+        'ctrl+t': () => handleRibbonAction('select_all'),
+        'ctrl+q': () => handleRibbonAction('align_left'),
+        'ctrl+e': () => handleRibbonAction('align_center'),
+        'ctrl+r': () => handleRibbonAction('align_right'),
+        'ctrl+j': () => handleRibbonAction('align_justify'),
+        'ctrl+z': () => performUndo(),
+        'ctrl+y': () => performRedo(),
+        'ctrl+c': () => handleRibbonAction('copy'),
+        'ctrl+v': () => handleRibbonAction('paste'),
+        'ctrl+l': () => handleRibbonAction('find_modal'),
+        'ctrl+u': () => handleRibbonAction('replace_modal'),
+        'ctrl+p': () => handleRibbonAction('print_modal'),
+        'ctrl+o': () => handleRibbonAction('new_doc'),
+        'ctrl+k': () => handleRibbonAction('hyperlink'),
+        'ctrl+enter': () => handleRibbonAction('page_break'),
+        'shift+f3': () => handleRibbonAction('case_toggle'),
+        'ctrl+shift+e': () => handleRibbonAction('track_changes'),
+        'f7': () => handleRibbonAction('spellcheck'),
+        'f9': () => handleRibbonAction('toc_update'),
+        'f12': () => handleRibbonAction('save_as')
+      };
+      if (map[combo]) map[combo]();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (state.activeTab !== 'sandbox') return;
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
+      if (e.key === 'Escape') {
+        if (state.ctrlLock) { state.ctrlLock = false; updateCtrlLockUI(); }
+        closeWordModal();
+        return;
+      }
+      if (inInput) return;
+
+      const key = e.key.toLowerCase();
+      if (e.key === 'F7') { e.preventDefault(); dispatchShortcut('f7'); return; }
+      if (e.key === 'F9') { e.preventDefault(); dispatchShortcut('f9'); return; }
+      if (e.key === 'F12') { e.preventDefault(); dispatchShortcut('f12'); return; }
+      if (e.shiftKey && e.key === 'F3') { e.preventDefault(); dispatchShortcut('shift+f3'); return; }
+
+      const mod = e.ctrlKey || e.metaKey || state.ctrlLock;
+      if (!mod) return;
+
+      if (e.shiftKey && key === 'e') { e.preventDefault(); dispatchShortcut('ctrl+shift+e'); return; }
+      if (e.key === 'Enter') { e.preventDefault(); dispatchShortcut('ctrl+enter'); return; }
+
+      const supported = ['b', 'n', 'i', 's', 't', 'q', 'e', 'r', 'j', 'z', 'y', 'c', 'v', 'l', 'u', 'p', 'o', 'k'];
+      if (supported.includes(key)) {
+        e.preventDefault();
+        dispatchShortcut('ctrl+' + key);
+      }
+    });
+
+    document.querySelectorAll('.vkey-btn').forEach(btn => {
+      btn.addEventListener('click', () => dispatchShortcut(btn.dataset.vkey));
+    });
+
+    // =========================================================================
+    // TAB 2: SHORTCUT TRAINER (PT-BR)
+    // =========================================================================
+    const SHORTCUT_QUESTIONS = [
+      { cat: 'Arquivo (PT-BR)', q: 'Qual atalho SALVA o documento atual no Microsoft Word em português?', ans: 'Ctrl + B', opts: ['Ctrl + B', 'Ctrl + S', 'Ctrl + W', 'Ctrl + A'], exp: 'Em português, Ctrl+B salva o documento (Ctrl+S aplica Sublinhado!).' },
+      { cat: 'Formatação', q: 'Qual atalho aplica SUBLINHADO ao texto selecionado no Word PT-BR?', ans: 'Ctrl + S', opts: ['Ctrl + S', 'Ctrl + U', 'Ctrl + B', 'Ctrl + N'], exp: 'Ctrl+S = Sublinhado no Word PT-BR (Ctrl+U abre Substituir).' },
+      { cat: 'Seleção', q: 'Qual atalho SELECIONA TODO o conteúdo do documento no Word PT-BR?', ans: 'Ctrl + T', opts: ['Ctrl + T', 'Ctrl + A', 'Ctrl + E', 'Ctrl + Shift + A'], exp: 'Ctrl+T = Tudo! Pegadinha clássica: Ctrl+A serve para Abrir um arquivo.' },
+      { cat: 'Alinhamento', q: 'Qual atalho JUSTIFICA o parágrafo selecionado?', ans: 'Ctrl + J', opts: ['Ctrl + J', 'Ctrl + E', 'Ctrl + Q', 'Ctrl + R'], exp: 'Ctrl+J justifica; Ctrl+E centraliza; Ctrl+Q esquerda; Ctrl+R direita.' },
+      { cat: 'Alinhamento', q: 'Qual atalho alinha o parágrafo à ESQUERDA no Word PT-BR?', ans: 'Ctrl + Q', opts: ['Ctrl + Q', 'Ctrl + E', 'Ctrl + L', 'Ctrl + D'], exp: 'Ctrl+Q alinha à esquerda (pois Ctrl+E já é usado para cEntralizar!).' },
+      { cat: 'Alinhamento', q: 'Qual atalho CENTRALIZA o parágrafo selecionado?', ans: 'Ctrl + E', opts: ['Ctrl + E', 'Ctrl + C', 'Ctrl + M', 'Ctrl + Q'], exp: 'Ctrl+E centraliza (Ctrl+C é Copiar).' },
+      { cat: 'Edição', q: 'Qual atalho abre a janela SUBSTITUIR texto no Word PT-BR?', ans: 'Ctrl + U', opts: ['Ctrl + U', 'Ctrl + L', 'Ctrl + S', 'Ctrl + R'], exp: 'Ctrl+U = sUbstituir; Ctrl+L = Localizar.' },
+      { cat: 'Edição', q: 'Qual atalho alterna entre MAIÚSCULAS e minúsculas na seleção?', ans: 'Shift + F3', opts: ['Shift + F3', 'Ctrl + M', 'Alt + F3', 'F7'], exp: 'Shift+F3 alterna entre MAIÚSCULAS, minúsculas e Primeira letra maiúscula.' },
+      { cat: 'Páginas', q: 'Qual atalho insere uma QUEBRA DE PÁGINA manual?', ans: 'Ctrl + Enter', opts: ['Ctrl + Enter', 'Shift + Enter', 'Alt + Enter', 'Ctrl + Shift + P'], exp: 'Ctrl+Enter insere Quebra de Página (Shift+Enter insere quebra de linha no mesmo parágrafo).' },
+      { cat: 'Revisão', q: 'Qual tecla inicia a verificação de ORTOGRAFIA E GRAMÁTICA?', ans: 'F7', opts: ['F7', 'F5', 'F9', 'F12'], exp: 'F7 abre o painel Editor / Ortografia e Gramática (guia Revisão).' },
+      { cat: 'Arquivo', q: 'Qual tecla abre diretamente a janela SALVAR COMO?', ans: 'F12', opts: ['F12', 'Ctrl + B', 'F9', 'Ctrl + F2'], exp: 'F12 abre Salvar Como para escolher novo nome, pasta ou extensão (.docx/.docm/.pdf).' },
+      { cat: 'Revisão', q: 'Qual atalho ativa ou desativa o CONTROLE DE ALTERAÇÕES?', ans: 'Ctrl + Shift + E', opts: ['Ctrl + Shift + E', 'Ctrl + Alt + R', 'F7', 'Ctrl + Shift + C'], exp: 'Ctrl+Shift+E ativa/desativa o Controlar Alterações (guia Revisão).' },
+      { cat: 'Referências', q: 'Qual tecla ATUALIZA campos automáticos como o Sumário?', ans: 'F9', opts: ['F9', 'F5', 'F7', 'F12'], exp: 'F9 atualiza o Sumário Automático e outros campos dinâmicos.' },
+      { cat: 'Arquivo', q: 'Qual atalho cria um NOVO DOCUMENTO em branco no Word PT-BR?', ans: 'Ctrl + O', opts: ['Ctrl + O', 'Ctrl + N', 'Ctrl + A', 'Ctrl + D'], exp: 'Ctrl+O cria novo documento (pois Ctrl+N aplica Negrito em português!).' }
+    ];
+
+    const scState = { idx: 0, hits: 0, misses: 0, answered: false, errorLines: [] };
+
+    function renderShortcutQuestion() {
+      const q = SHORTCUT_QUESTIONS[scState.idx];
+      scState.answered = false;
+      document.getElementById('sc-category-tag').textContent = q.cat;
+      document.getElementById('sc-counter').textContent = `Questão ${scState.idx + 1} de ${SHORTCUT_QUESTIONS.length}`;
+      document.getElementById('sc-question').textContent = q.q;
+      document.getElementById('sc-hits').textContent = scState.hits;
+      document.getElementById('sc-misses').textContent = scState.misses;
+      document.getElementById('sc-feedback').classList.add('hidden');
+      document.getElementById('btn-sc-next').classList.add('hidden');
+
+      const optsEl = document.getElementById('sc-options');
+      optsEl.innerHTML = '';
+      const shuffled = [...q.opts].sort(() => Math.random() - 0.5);
+      shuffled.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'p-3 rounded-lg border border-slate-200 bg-white hover:border-[#185abd] hover:bg-blue-50 text-left text-sm font-mono-code font-bold text-slate-800 transition cursor-pointer';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          if (scState.answered) return;
+          scState.answered = true;
+          const ok = opt === q.ans;
+          if (ok) {
+            scState.hits++;
+            btn.className = 'p-3 rounded-lg border-2 border-emerald-500 bg-emerald-50 text-left text-sm font-mono-code font-bold text-emerald-900';
+          } else {
+            scState.misses++;
+            btn.className = 'p-3 rounded-lg border-2 border-rose-500 bg-rose-50 text-left text-sm font-mono-code font-bold text-rose-900';
+            scState.errorLines.push(`[WORD ATALHO] ${q.q}\n-> Correto: ${q.ans} | Você marcou: ${opt}\n-> Dica: ${q.exp}\n`);
+            document.getElementById('error-log-textarea').value = scState.errorLines.join('\n');
+          }
+          document.getElementById('sc-hits').textContent = scState.hits;
+          document.getElementById('sc-misses').textContent = scState.misses;
+          const fb = document.getElementById('sc-feedback');
+          fb.classList.remove('hidden');
+          fb.className = ok
+            ? 'rounded-lg p-3 text-xs leading-relaxed bg-emerald-50 border border-emerald-200 text-emerald-900'
+            : 'rounded-lg p-3 text-xs leading-relaxed bg-rose-50 border border-rose-200 text-rose-900';
+          fb.innerHTML = `<strong>${ok ? '✓ Acertou!' : `✕ Quase! O correto é ${q.ans}.`}</strong> ${q.exp}`;
+          document.getElementById('btn-sc-next').classList.remove('hidden');
+        });
+        optsEl.appendChild(btn);
+      });
+    }
+
+    document.getElementById('btn-sc-next').addEventListener('click', () => {
+      scState.idx = (scState.idx + 1) % SHORTCUT_QUESTIONS.length;
+      renderShortcutQuestion();
+    });
+    document.getElementById('btn-sc-restart').addEventListener('click', () => {
+      scState.idx = 0; scState.hits = 0; scState.misses = 0;
+      renderShortcutQuestion();
+    });
+    document.getElementById('btn-copy-errors').addEventListener('click', () => {
+      const ta = document.getElementById('error-log-textarea');
+      if (!ta.value.trim()) { showToast('Caderno vazio', 'Nenhum erro para copiar ainda.'); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).catch(() => { ta.select(); document.execCommand('copy'); });
+      } else {
+        ta.select(); document.execCommand('copy');
+      }
+      showToast('Caderno de Erros copiado!', 'Cole no seu bloco de notas ou app de revisão.', 'success');
+    });
+
+    // =========================================================================
+    // TAB 3: LAB DE PEGADINHAS
+    // =========================================================================
+    const TRAPS = [
+      {
+        title: 'Guia Design vs Guia Layout',
+        q: 'Onde ficam Marca d\'Água, Cor da Página e Bordas de Página no Word moderno?',
+        opts: ['Guia Design', 'Guia Layout'],
+        ans: 'Guia Design',
+        exp: 'Margens, Orientação, Tamanho, Colunas e Quebras ficam em LAYOUT. Já Marca d\'Água, Cor da Página e Bordas de Página ficam em DESIGN!'
+      },
+      {
+        title: 'Rodapé vs Nota de Rodapé',
+        q: 'Qual recurso exibe uma explicação pontual APENAS no final da página onde o termo foi citado?',
+        opts: ['Nota de Rodapé (Referências)', 'Rodapé (Inserir)'],
+        ans: 'Nota de Rodapé (Referências)',
+        exp: 'O Rodapé (guia Inserir) repete-se em todas as páginas da seção. A Nota de Rodapé (guia Referências) aparece só na página da citação numerada (¹).'
+      },
+      {
+        title: 'Quebra de Página vs Quebra de Seção',
+        q: 'Para colocar apenas a página 3 em Paisagem mantendo as demais em Retrato, qual quebra devo usar?',
+        opts: ['Quebra de Seção (Layout)', 'Quebra de Página (Ctrl+Enter)'],
+        ans: 'Quebra de Seção (Layout)',
+        exp: 'A Quebra de Página (Ctrl+Enter) só joga o texto para a próxima folha. Mudar orientação, margens ou cabeçalho por página exige Quebra de Seção!'
+      },
+      {
+        title: 'Sumário Automático',
+        q: 'Por que um título formatado manualmente em Negrito + tamanho 16 NÃO aparece no Sumário Automático?',
+        opts: ['Porque faltou aplicar Estilos (Título 1/2)', 'Porque o Sumário só aceita fonte Arial'],
+        ans: 'Porque faltou aplicar Estilos (Título 1/2)',
+        exp: 'O Sumário Automático (guia Referências) coleta exclusivamente parágrafos formatados com estilos hierárquicos (Título 1, Título 2, etc.).'
+      },
+      {
+        title: 'Mala Direta: Cartas vs Diretório',
+        q: 'Qual tipo de Mala Direta reúne todos os registros em sequência dentro de UM ÚNICO documento corrido?',
+        opts: ['Diretório', 'Cartas'],
+        ans: 'Diretório',
+        exp: 'Cartas cria um documento/página separado para cada destinatário. Diretório concatena todos os registros em sequência (ex: catálogo ou lista de presença).'
+      },
+      {
+        title: 'Extensões: .docx vs .docm vs .dotx',
+        q: 'Ao abrir um arquivo com extensão .dotx pelo explorador, o que o Word faz por padrão?',
+        opts: ['Cria um novo documento baseado no modelo', 'Abre o modelo para sobrescrevê-lo'],
+        ans: 'Cria um novo documento baseado no modelo',
+        exp: '.dotx é um Modelo (Template): preserva o original intacto e gera uma cópia nova ("Documento1"). Já .docm habilita Macros.'
+      }
+    ];
+
+    function renderTrapsLab() {
+      const grid = document.getElementById('traps-grid');
+      grid.innerHTML = '';
+      TRAPS.forEach((tr) => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5';
+        card.innerHTML = `
+          <div class="text-xs font-extrabold uppercase tracking-wide text-[#185abd]">${tr.title}</div>
+          <p class="text-xs font-semibold text-slate-800 leading-relaxed">${tr.q}</p>
+          <div class="flex flex-wrap gap-2">
+            ${tr.opts.map(o => `<button type="button" data-opt="${escapeHtml(o)}" class="trap-opt px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-blue-50 text-xs font-semibold text-slate-700 cursor-pointer transition">${escapeHtml(o)}</button>`).join('')}
+          </div>
+          <div class="trap-fb hidden rounded-lg p-2.5 text-xs leading-relaxed"></div>
+        `;
+        card.querySelectorAll('.trap-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ok = btn.dataset.opt === tr.ans;
+            const fb = card.querySelector('.trap-fb');
+            fb.classList.remove('hidden');
+            fb.className = ok
+              ? 'trap-fb rounded-lg p-2.5 text-xs leading-relaxed bg-emerald-50 border border-emerald-200 text-emerald-900'
+              : 'trap-fb rounded-lg p-2.5 text-xs leading-relaxed bg-rose-50 border border-rose-200 text-rose-900';
+            fb.innerHTML = `<strong>${ok ? '✓ Exato!' : `✕ Pegadinha! Resposta: ${tr.ans}.`}</strong> ${tr.exp}`;
+          });
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // TAB 4: PRINT SIMULATOR + MAIL MERGE SIMULATOR + QUIZ
+    // =========================================================================
+    function parsePrintRange(str) {
+      const pages = [];
+      str.split(',').forEach(part => {
+        const p = part.trim();
+        if (!p) return;
+        if (p.includes('-')) {
+          const [a, b] = p.split('-').map(n => parseInt(n, 10));
+          if (!isNaN(a) && !isNaN(b) && a <= b) {
+            for (let i = a; i <= Math.min(b, 50); i++) pages.push(i);
+          }
+        } else {
+          const n = parseInt(p, 10);
+          if (!isNaN(n)) pages.push(n);
+        }
+      });
+      return pages;
+    }
+
+    function updatePrintSim() {
+      const rangeStr = document.getElementById('sim-print-range').value;
+      const copies = Math.max(1, parseInt(document.getElementById('sim-print-copies').value, 10) || 1);
+      const collate = document.getElementById('sim-print-collate').value;
+      const duplex = Number(document.getElementById('sim-print-duplex').value);
+      const pages = parsePrintRange(rangeStr);
+      const out = document.getElementById('sim-print-output');
+
+      if (!pages.length) {
+        out.innerHTML = '<span class="text-rose-700 font-semibold">Digite um intervalo válido, ex: 1,3-5,8</span>';
+        return;
+      }
+
+      let seq = [];
+      if (collate === 'agrupado') {
+        for (let c = 0; c < copies; c++) seq.push(...pages);
+      } else {
+        pages.forEach(p => { for (let c = 0; c < copies; c++) seq.push(p); });
+      }
+      const totalPages = seq.length;
+      const sheetsPerCopy = Math.ceil(pages.length / duplex);
+      const totalSheets = sheetsPerCopy * copies;
+
+      out.innerHTML = `
+        <div><strong>Páginas selecionadas por cópia:</strong> <span class="font-mono-code font-bold text-[#185abd]">${pages.join(', ')}</span> (${pages.length} pág.)</div>
+        <div><strong>Ordem de saída na impressora:</strong> <span class="font-mono-code">${seq.slice(0, 24).join(', ')}${seq.length > 24 ? '…' : ''}</span></div>
+        <div><strong>Total de páginas impressas:</strong> ${totalPages} • <strong>Folhas de papel gastas:</strong> <strong class="text-emerald-700">${totalSheets} folha(s)</strong> (${duplex === 2 ? 'Frente e Verso' : 'Apenas 1 lado'})</div>
+      `;
+    }
+
+    ['sim-print-range', 'sim-print-copies', 'sim-print-collate', 'sim-print-duplex'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updatePrintSim);
+      document.getElementById(id).addEventListener('change', updatePrintSim);
+    });
+
+    const mmSim = { recIdx: 0, showFields: false };
+    function renderMailMergeSim() {
+      const type = document.getElementById('mm-sim-type').value;
+      const rec = MAIL_RECIPIENTS[mmSim.recIdx];
+      document.getElementById('mm-rec-label').textContent = `${mmSim.recIdx + 1} / ${MAIL_RECIPIENTS.length}`;
+      document.getElementById('mm-toggle-preview').textContent = mmSim.showFields ? 'Visualizar Dados' : 'Ver «Campos»';
+      const box = document.getElementById('mm-sim-preview');
+
+      if (mmSim.showFields) {
+        box.innerHTML = `
+          <div class="text-[11px] font-bold text-[#185abd] mb-1">Modo Código de Campos (Documento Principal no Word):</div>
+          <p>Prezado(a) <span class="bg-blue-100 text-[#104591] font-mono-code font-bold px-1 rounded">«Nome»</span>,</p>
+          <p class="mt-1">Confirmamos sua nomeação para o cargo de <span class="bg-blue-100 text-[#104591] font-mono-code font-bold px-1 rounded">«Cargo»</span> no órgão <span class="bg-blue-100 text-[#104591] font-mono-code font-bold px-1 rounded">«Orgao»</span>.</p>
+        `;
+      } else if (type === 'diretorio') {
+        box.innerHTML = `
+          <div class="text-[11px] font-bold text-emerald-700 mb-1">Saída DIRETÓRIO (todos os registros no mesmo documento):</div>
+          ${MAIL_RECIPIENTS.map((r, i) => `<div class="py-0.5 border-b border-slate-200 last:border-0">${i + 1}. <strong>${r.nome}</strong> — ${r.cargo} (${r.orgao})</div>`).join('')}
+        `;
+      } else {
+        const label = type === 'email' ? `E-mail para: ${rec.email} (via Outlook)` : type === 'etiquetas' ? 'Etiqueta de Remessa' : 'Carta Individual (Página separada)';
+        box.innerHTML = `
+          <div class="text-[11px] font-bold text-emerald-700 mb-1">${label}</div>
+          <p>Prezado(a) <strong>${rec.nome}</strong>,</p>
+          <p class="mt-1">Confirmamos sua nomeação para o cargo de <strong>${rec.cargo}</strong> no órgão <strong>${rec.orgao}</strong>.</p>
+        `;
+      }
+    }
+
+    document.getElementById('mm-sim-type').addEventListener('change', renderMailMergeSim);
+    document.getElementById('mm-prev-rec').addEventListener('click', () => { mmSim.recIdx = (mmSim.recIdx - 1 + MAIL_RECIPIENTS.length) % MAIL_RECIPIENTS.length; renderMailMergeSim(); });
+    document.getElementById('mm-next-rec').addEventListener('click', () => { mmSim.recIdx = (mmSim.recIdx + 1) % MAIL_RECIPIENTS.length; renderMailMergeSim(); });
+    document.getElementById('mm-toggle-preview').addEventListener('click', () => { mmSim.showFields = !mmSim.showFields; renderMailMergeSim(); });
+
+    const PRINT_QUIZ = [
+      { q: 'Ao digitar "1,3-5" no campo Páginas do Ctrl+P, quantas páginas serão impressas (1 cópia)?', opts: ['4 páginas (1, 3, 4 e 5)', '3 páginas (1, 3 e 5)'], ans: '4 páginas (1, 3, 4 e 5)' },
+      { q: 'Em qual guia do Word fica o recurso Iniciar Mala Direta?', opts: ['Correspondências', 'Inserir'], ans: 'Correspondências' },
+      { q: 'Ao concluir uma Mala Direta usando uma planilha do Excel, a planilha original é alterada?', opts: ['Não, permanece intacta', 'Sim, os nomes são apagados'], ans: 'Não, permanece intacta' },
+      { q: 'Se eu imprimir 2 cópias de um texto de 3 páginas no modo DESAGRUPADO, qual a ordem?', opts: ['1, 1, 2, 2, 3, 3', '1, 2, 3, 1, 2, 3'], ans: '1, 1, 2, 2, 3, 3' }
+    ];
+
+    function renderPrintQuiz() {
+      const box = document.getElementById('print-quiz-container');
+      box.innerHTML = '';
+      PRINT_QUIZ.forEach(item => {
+        const d = document.createElement('div');
+        d.className = 'bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2 text-xs';
+        d.innerHTML = `
+          <div class="font-semibold text-slate-800">${item.q}</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${item.opts.map(o => `<button type="button" data-o="${escapeHtml(o)}" class="pq-btn px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-blue-50 font-medium cursor-pointer">${escapeHtml(o)}</button>`).join('')}
+          </div>
+          <div class="pq-res hidden font-semibold"></div>
+        `;
+        d.querySelectorAll('.pq-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ok = btn.dataset.o === item.ans;
+            const res = d.querySelector('.pq-res');
+            res.classList.remove('hidden');
+            res.className = ok ? 'pq-res text-emerald-700 font-semibold' : 'pq-res text-rose-700 font-semibold';
+            res.textContent = ok ? '✓ Correto!' : `✕ Incorreto — gabarito: ${item.ans}`;
+          });
+        });
+        box.appendChild(d);
+      });
+    }
+
+    // =========================================================================
+    // TAB 5: TRACK CHANGES & BREAKS VISUAL
+    // =========================================================================
+    let tcMode = 'tracked'; // tracked | accepted | rejected
+    function renderTrackChangesDemo() {
+      const el = document.getElementById('track-changes-demo');
+      if (tcMode === 'tracked') {
+        el.innerHTML = `
+          <div class="border-l-4 border-rose-500 pl-3">
+            O prazo de inscrição do concurso será <span class="text-rose-600 line-through">encerrado amanhã</span> <span class="text-[#185abd] underline font-semibold">prorrogado por mais 10 dias úteis</span> conforme publicação oficial.
+          </div>
+          <div class="text-[11px] text-slate-500 pt-1">🔴 Barra vertical na margem + tachado (exclusão) + sublinhado (inserção) indicam que há revisões pendentes.</div>
+        `;
+      } else if (tcMode === 'accepted') {
+        el.innerHTML = `
+          <div class="border-l-4 border-emerald-500 pl-3 text-emerald-950">
+            O prazo de inscrição do concurso será <strong>prorrogado por mais 10 dias úteis</strong> conforme publicação oficial.
+          </div>
+          <div class="text-[11px] text-emerald-700 pt-1">✓ Alterações ACEITAS: as marcações somem e o novo texto se torna definitivo!</div>
+        `;
+      } else {
+        el.innerHTML = `
+          <div class="border-l-4 border-amber-500 pl-3 text-slate-800">
+            O prazo de inscrição do concurso será <strong>encerrado amanhã</strong> conforme publicação oficial.
+          </div>
+          <div class="text-[11px] text-amber-800 pt-1">✕ Alterações REJEITADAS: o texto volta exatamente ao original anterior à revisão!</div>
+        `;
+      }
+    }
+    document.getElementById('btn-tc-accept').addEventListener('click', () => { tcMode = 'accepted'; renderTrackChangesDemo(); });
+    document.getElementById('btn-tc-reject').addEventListener('click', () => { tcMode = 'rejected'; renderTrackChangesDemo(); });
+    document.getElementById('btn-tc-reset').addEventListener('click', () => { tcMode = 'tracked'; renderTrackChangesDemo(); });
+
+    function renderBreakComparison(kind) {
+      const box = document.getElementById('break-comparison-visual');
+      document.getElementById('btn-demo-pagebreak').className = kind === 'page'
+        ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-[#185abd] text-white cursor-pointer'
+        : 'px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+      document.getElementById('btn-demo-sectionbreak').className = kind === 'section'
+        ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-[#185abd] text-white cursor-pointer'
+        : 'px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+
+      if (kind === 'page') {
+        box.innerHTML = `
+          <div class="flex items-center justify-center gap-4 py-2">
+            <div class="w-24 h-32 bg-white border-2 border-[#185abd] rounded shadow-sm p-2 flex flex-col justify-between text-[10px]">
+              <span class="font-bold text-[#185abd]">Pág. 1</span>
+              <span class="text-slate-500">Seção 1<br>Retrato</span>
+            </div>
+            <span class="text-xs font-bold text-slate-400">→ Ctrl+Enter →</span>
+            <div class="w-24 h-32 bg-white border-2 border-[#185abd] rounded shadow-sm p-2 flex flex-col justify-between text-[10px]">
+              <span class="font-bold text-[#185abd]">Pág. 2</span>
+              <span class="text-slate-500">Seção 1<br>Retrato (igual!)</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-700 mt-2"><strong>Quebra de Página:</strong> apenas começa uma nova página dentro da <em>mesma seção</em>. Se você mudar a orientação ou o cabeçalho, muda em TODAS as páginas.</p>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="flex items-center justify-center gap-4 py-2">
+            <div class="w-24 h-32 bg-white border-2 border-[#185abd] rounded shadow-sm p-2 flex flex-col justify-between text-[10px]">
+              <span class="font-bold text-[#185abd]">Pág. 1</span>
+              <span class="text-slate-500">Seção 1<br>Retrato</span>
+            </div>
+            <span class="text-xs font-bold text-purple-600">✂️ Quebra de Seção</span>
+            <div class="w-36 h-24 bg-purple-50 border-2 border-purple-600 rounded shadow-sm p-2 flex flex-col justify-between text-[10px]">
+              <span class="font-bold text-purple-800">Pág. 2 (Independente!)</span>
+              <span class="text-purple-700">Seção 2 • Paisagem + Cabeçalho próprio</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-700 mt-2"><strong>Quebra de Seção (Layout → Quebras):</strong> divide o documento em blocos independentes, permitindo misturar Retrato + Paisagem, margens e numerações diferentes!</p>
+        `;
+      }
+    }
+    document.getElementById('btn-demo-pagebreak').addEventListener('click', () => renderBreakComparison('page'));
+    document.getElementById('btn-demo-sectionbreak').addEventListener('click', () => renderBreakComparison('section'));
+
+    // =========================================================================
+    // TAB 6: RESUMO COMPLETO
+    // =========================================================================
+    const SUMMARY_TABS = [
+      { name: 'Arquivo', items: 'Salvar (Ctrl+B), Salvar Como (F12), Imprimir (Ctrl+P), Exportar PDF, Proteger documento.' },
+      { name: 'Página Inicial', items: 'Fonte (Ctrl+N/I/S, Shift+F3), Parágrafo (Ctrl+Q/E/R/J, ¶), Pincel, Estilos (Título 1/2), Localizar (Ctrl+L), Substituir (Ctrl+U).' },
+      { name: 'Inserir', items: 'Folha de Rosto (Capa), Quebra de Página (Ctrl+Enter), Tabela, Imagem, Hiperlink (Ctrl+K), Cabeçalho, Rodapé e Nº de Página.' },
+      { name: 'Design', items: 'Temas, Marca d\'Água, Cor da Página e Bordas de Página (PEGADINHA: não ficam em Layout!).' },
+      { name: 'Layout', items: 'Margens (ABNT 3/3/2/2), Orientação (Retrato/Paisagem), Tamanho, Colunas (jornal) e Quebra de Seção.' },
+      { name: 'Referências', items: 'Sumário Automático (F9), Nota de Rodapé (fim da página), Nota de Fim (fim do documento), Citações.' },
+      { name: 'Correspondências', items: 'Mala Direta (Cartas, E-mail, Envelopes, Etiquetas, Diretório), Campos « », Visualizar Resultados.' },
+      { name: 'Revisão', items: 'Ortografia e Gramática (F7), Contar Palavras, Comentários, Controlar Alterações (Ctrl+Shift+E), Aceitar/Rejeitar.' },
+      { name: 'Exibir', items: 'Modos de Exibição (Layout Impressão, Leitura, Web, Rascunho), Régua, Linhas de Grade, Painel de Navegação.' }
+    ];
+
+    function renderSummaryTab() {
+      const grid = document.getElementById('summary-tabs-grid');
+      grid.innerHTML = SUMMARY_TABS.map(t => `
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1">
+          <div class="font-bold text-[#185abd]">Guia ${t.name}</div>
+          <p class="text-slate-700 leading-relaxed">${t.items}</p>
+        </div>
+      `).join('');
+
+      const actions = [
+        { label: 'Testar Margens ABNT', fn: () => { switchMainTab('sandbox'); state.activeRibbonTab = 'layout'; state.margins = 'abnt'; showToast('Margens ABNT aplicadas!', 'Superior/Esquerda = 3 cm • Inferior/Direita = 2 cm.', 'success'); renderAll(); } },
+        { label: 'Testar Folha de Rosto', fn: () => { switchMainTab('sandbox'); state.activeRibbonTab = 'insert'; if (!state.hasCoverPage) handleRibbonAction('cover_page'); } },
+        { label: 'Testar Sumário Automático', fn: () => { switchMainTab('sandbox'); state.activeRibbonTab = 'references'; state.blocks[1].style = 'Título 1'; state.blocks[3].style = 'Título 1'; state.hasToc = true; showToast('Sumário Automático gerado!', 'Os títulos foram marcados como Título 1 e listados automaticamente no topo!', 'success'); renderAll(); } },
+        { label: 'Testar Marca d\'Água (Design)', fn: () => { switchMainTab('sandbox'); state.activeRibbonTab = 'design'; state.watermark = 'CONFIDENCIAL'; showToast('Marca d\'Água CONFIDENCIAL', 'Lembre-se: Marca d\'Água fica na guia DESIGN!', 'success'); renderAll(); } },
+        { label: 'Testar 2 Colunas (Layout)', fn: () => { switchMainTab('sandbox'); state.activeRibbonTab = 'layout'; state.columns = 2; showToast('2 Colunas ativadas', 'Lembre-se: Colunas fica na guia LAYOUT!', 'success'); renderAll(); } },
+        { label: 'Testar Quebra de Seção', fn: () => { switchMainTab('sandbox'); state.activeRibbonTab = 'layout'; if (!state.section2Landscape) handleRibbonAction('section_break'); } }
+      ];
+      const actBox = document.getElementById('summary-quick-actions');
+      actBox.innerHTML = '';
+      actions.forEach(a => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#104591] text-xs font-semibold transition cursor-pointer';
+        b.textContent = a.label;
+        b.addEventListener('click', a.fn);
+        actBox.appendChild(b);
+      });
+    }
+
+    // =========================================================================
+    // GLOBAL NAVIGATION & TEXT BAR EVENTS
+    // =========================================================================
+    function switchMainTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tabId));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'tab-btn px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all bg-white text-[#185abd] shadow-sm whitespace-nowrap'
+          : 'tab-btn px-2.5 py-1.5 rounded-md text-xs font-medium text-blue-100 hover:bg-white/10 transition-all whitespace-nowrap';
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchMainTab(btn.dataset.tab));
+    });
+    document.getElementById('btn-test-toc-summary').addEventListener('click', () => switchMainTab('sandbox'));
+
+    document.querySelectorAll('.ribbon-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeRibbonTab = btn.dataset.rtab;
+        renderRibbon();
+      });
+    });
+
+    document.getElementById('btn-undo-top').addEventListener('click', performUndo);
+    document.getElementById('btn-reset-doc').addEventListener('click', () => {
+      pushUndo();
+      state.blocks = JSON.parse(JSON.stringify(INITIAL_BLOCKS));
+      state.selectedIds = new Set(['b1']);
+      state.activeBlockId = 'b1';
+      state.hasCoverPage = false; state.hasHeader = false; state.hasFooter = false;
+      state.hasPageNumbers = false; state.watermark = 'none'; state.pageColor = '#ffffff';
+      state.pageBorder = 'none'; state.margins = 'normal'; state.orientation = 'portrait';
+      state.section2Landscape = false; state.columns = 1; state.hasToc = false;
+      state.hasTable = false; state.showPilcrow = false; state.trackChanges = false;
+      state.mailMergePreview = false; state.painterStyle = null; state.viewMode = 'print';
+      showToast('Documento restaurado', 'O documento voltou ao estado inicial (seu progresso nas missões foi preservado!).');
+      renderAll();
+    });
+
+    document.getElementById('btn-quick-case').addEventListener('click', () => handleRibbonAction('case_toggle'));
+    document.getElementById('btn-apply-text').addEventListener('click', () => {
+      const val = document.getElementById('block-text-input').value;
+      const b = getActiveBlock();
+      if (b && val.trim()) {
+        pushUndo();
+        b.text = val;
+        showToast('Texto atualizado', 'Conteúdo do parágrafo alterado com sucesso.');
+        renderAll();
+      }
+    });
+    document.getElementById('block-text-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('btn-apply-text').click();
+      }
+    });
+    document.getElementById('btn-close-navpane').addEventListener('click', () => {
+      state.showNavPane = false;
+      renderAll();
+    });
+
+    function renderAll() {
+      renderRibbon();
+      renderDocumentPages();
+      evaluateMissions();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Boot
+    renderAll();
+    renderShortcutQuestion();
+    renderTrapsLab();
+    updatePrintSim();
+    renderMailMergeSim();
+    renderPrintQuiz();
+    renderTrackChangesDemo();
+    renderBreakComparison('page');
+    renderSummaryTab();
+  </script>
+</body>
+</html>

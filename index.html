@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="studyera." />
+<meta name="apple-mobile-web-app-title" content="Trilha da Posse" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="theme-color" content="#6554CF" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
-<title>studyera. — Gislene (Taiobeiras · Pré-Edital)</title>
+<title>Trilha da Posse — Gislene (Taiobeiras · Pré-Edital)</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -776,8 +776,8 @@ textarea { resize: vertical; }
       <div class="brand-mark">
         <div class="brand-icon"><i data-lucide="bookmark"></i></div>
         <div class="brand-text">
-          <div class="brand-logo"><span class="part-a">study</span><span class="part-b">era.</span></div>
-          <div class="brand-slogan">Make it your era.</div>
+          <div class="brand-logo"><span class="part-a">trilha</span><span class="part-b">posse.</span></div>
+          <div class="brand-slogan">Do zero à aprovação.</div>
         </div>
       </div>
       <button class="collapse-btn" id="collapseBtn" title="Recolher menu"><i data-lucide="panel-left-close"></i></button>
@@ -787,6 +787,7 @@ textarea { resize: vertical; }
     <button class="nav-item active" data-view="hoje" data-group="hoje"><i data-lucide="home"></i><span class="nav-label">Hoje</span></button>
     <button class="nav-item" data-view="plano" data-group="estudar"><i data-lucide="book-open"></i><span class="nav-label">Estudar</span><span class="nav-pill-count" id="navRevBadge">0</span></button>
     <button class="nav-item" data-view="questoes" data-group="praticar"><i data-lucide="list-checks"></i><span class="nav-label">Praticar</span></button>
+    <button class="nav-item" onclick="openOfficePractice('word')"><i data-lucide="monitor"></i><span class="nav-label">Word &amp; Excel</span></button>
     <button class="nav-item" data-view="erros" data-group="erros"><i data-lucide="alert-circle"></i><span class="nav-label">Caderno de erros</span></button>
     <button class="nav-item" data-view="desempenho" data-group="evolucao"><i data-lucide="bar-chart-3"></i><span class="nav-label">Evolução</span></button>
 
@@ -796,8 +797,8 @@ textarea { resize: vertical; }
     <button class="exam-item" id="btnAddExamSide" style="color:var(--primary);"><i data-lucide="plus" style="width:15px;height:15px;"></i><span class="add-exam-txt">Adicionar concurso</span></button>
     <div class="sidebar-divider"></div>
     <div class="nav-cat">Conexões IA</div>
-    <a class="exam-item" id="linkGeminiSide" href="https://gemini.google.com/app" target="_blank" rel="noopener"><i data-lucide="sparkles" style="width:15px;height:15px;color:var(--primary);"></i><span class="exam-label">Projeto no Gemini</span><i data-lucide="external-link" class="exam-badge" style="width:12px;height:12px;"></i></a>
-    <a class="exam-item" id="linkNotebookSide" href="https://notebooklm.google.com/" target="_blank" rel="noopener"><i data-lucide="book-marked" style="width:15px;height:15px;color:var(--primary);"></i><span class="exam-label">NotebookLM</span><i data-lucide="external-link" class="exam-badge" style="width:12px;height:12px;"></i></a>
+    <a class="exam-item" id="linkGeminiSide" href="https://gemini.google.com/app" target="_blank" rel="noopener"><i data-lucide="sparkles" style="width:15px;height:15px;color:var(--primary);"></i><span class="exam-label">Gemini (Geral)</span><i data-lucide="external-link" class="exam-badge" style="width:12px;height:12px;"></i></a>
+    <a class="exam-item" id="linkNotebookSide" href="https://notebooklm.google.com/" target="_blank" rel="noopener"><i data-lucide="book-marked" style="width:15px;height:15px;color:var(--primary);"></i><span class="exam-label">NotebookLM (Geral)</span><i data-lucide="external-link" class="exam-badge" style="width:12px;height:12px;"></i></a>
   </aside>
 
   <!-- ==================== MAIN WORKSPACE ==================== -->
@@ -1111,6 +1112,7 @@ textarea { resize: vertical; }
           <button class="tab-btn active" data-qtab="resolver" onclick="setQSubtab('resolver',this)">Resolver Banco</button>
           <button class="tab-btn" data-qtab="cadernos" onclick="setQSubtab('cadernos',this)">Meus Cadernos</button>
           <button class="tab-btn" data-qtab="leiseca" onclick="setQSubtab('leiseca',this)">Lei Seca (Leitura &amp; Lacunas)</button>
+          <button class="tab-btn" data-qtab="office" onclick="setQSubtab('office',this)">Prática Word &amp; Excel</button>
           <button class="btn btn-soft btn-sm" style="margin-left:auto;" onclick="goView('simulados');setTimeout(openBuildSimModal,40);"><i data-lucide="play-circle" style="width:14px;height:14px;"></i>Montar prova / simulado</button>
         </div>
         <div id="qSubtabContent"></div>
@@ -1228,10 +1230,10 @@ textarea { resize: vertical; }
           </div>
         </div>
                 <div class="card" style="margin-bottom:16px;">
-          <div class="card-header"><div class="card-title"><i data-lucide="sparkles"></i>Links diretos — Projeto no Gemini &amp; NotebookLM</div><span class="badge primary">Atalhos na barra lateral</span></div>
+          <div class="card-header"><div class="card-title"><i data-lucide="sparkles"></i>Links diretos — Gemini &amp; NotebookLM (página geral)</div><span class="badge primary">Atalhos na barra lateral</span></div>
           <div class="grid-2" style="gap:10px;">
-            <div><label style="font-size:11.5px;font-weight:600;color:var(--text-muted);">Link do seu projeto/chat no Gemini</label><input class="input" id="cfgGeminiUrl" value="https://gemini.google.com/app" onchange="state.geminiProjectUrl=this.value.trim()||'https://gemini.google.com/app';saveState();syncExternalLinks();showToast('Link do Gemini atualizado!');" style="margin-top:4px;" /></div>
-            <div><label style="font-size:11.5px;font-weight:600;color:var(--text-muted);">Link do seu caderno no NotebookLM</label><input class="input" id="cfgNotebookUrl" value="https://notebooklm.google.com/" onchange="state.notebookUrl=this.value.trim()||'https://notebooklm.google.com/';saveState();syncExternalLinks();showToast('Link do NotebookLM atualizado!');" style="margin-top:4px;" /></div>
+            <div><label style="font-size:11.5px;font-weight:600;color:var(--text-muted);">Link do Gemini (geral — só logar se quiser)</label><input class="input" id="cfgGeminiUrl" value="https://gemini.google.com/app" onchange="state.geminiProjectUrl=this.value.trim()||'https://gemini.google.com/app';saveState();syncExternalLinks();showToast('Link do Gemini atualizado!');" style="margin-top:4px;" /></div>
+            <div><label style="font-size:11.5px;font-weight:600;color:var(--text-muted);">Link do NotebookLM (geral — só logar se quiser)</label><input class="input" id="cfgNotebookUrl" value="https://notebooklm.google.com/" onchange="state.notebookUrl=this.value.trim()||'https://notebooklm.google.com/';saveState();syncExternalLinks();showToast('Link do NotebookLM atualizado!');" style="margin-top:4px;" /></div>
           </div>
         </div>
         <div class="card" style="margin-bottom:16px;" id="notaCfgCard"></div>
@@ -1289,60 +1291,193 @@ if (window.Chart) { const _BaseChart = window.Chart; window.Chart = class extend
 
 /* ==================== LEI SECA COMPLETA + TREINO DE LACUNAS ==================== */
 const LEI_OFFICIAL_URLS = {
-  'Constituição Federal (CF/88)': 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
-  'Lei nº 14.133/2021 (Licitações)': 'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm',
-  'LGPD (Lei nº 13.709/2018)': 'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm',
-  'Lei nº 13.460/2017 (Usuário)': 'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13460.htm',
-  'Manual de Redação da PR (3ª ed.)': 'https://www4.planalto.gov.br/centrodeestudos/assuntos/manual-de-redacao-da-presidencia-da-republica'
+  'CF/88 — Administração Pública (Arts. 37 a 41)': 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
+  'Administração Municipal (Princípios e Organização)': 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
+  'Estatuto do Servidor de Taiobeiras (Lei 719/93)': 'https://www.camarataiobeiras.mg.gov.br/',
+  'Leis Municipais de Taiobeiras (1.361, 1.362 e 1.363/19)': 'https://www.taiobeiras.mg.gov.br/'
 };
 const LEI_TEXTS = [
   {
-    id:'cf:37caput', law:'CF/88 · Administração Pública', art:'Art. 37, caput (LIMPE)',
-    full:'A administração pública direta e indireta de qualquer dos Poderes da União, dos Estados, do Distrito Federal e dos Municípios obedecerá aos princípios de legalidade, impessoalidade, moralidade, publicidade e eficiência.',
-    blanks:['direta e indireta','legalidade','impessoalidade','moralidade','publicidade','eficiência'],
-    distractors:['razoabilidade','supremacia','economicidade','proporcionalidade','autonomia','sigilo']
+    id:'cf:37caput', law:'CF/88 — Administração Pública (Arts. 37 a 41)', art:'Art. 37, caput e incisos I a V — Princípios, Cargos e Concurso',
+    full:`Art. 37. A administração pública direta e indireta de qualquer dos Poderes da União, dos Estados, do Distrito Federal e dos Municípios obedecerá aos princípios de legalidade, impessoalidade, moralidade, publicidade e eficiência e, também, ao seguinte:
+
+I - os cargos, empregos e funções públicas são acessíveis aos brasileiros que preencham os requisitos estabelecidos em lei, assim como aos estrangeiros, na forma da lei;
+
+II - a investidura em cargo ou emprego público depende de aprovação prévia em concurso público de provas ou de provas e títulos, de acordo com a natureza e a complexidade do cargo ou emprego, na forma prevista em lei, ressalvadas as nomeações para cargo em comissão declarado em lei de livre nomeação e exoneração;
+
+III - o prazo de validade do concurso público será de até dois anos, prorrogável uma vez, por igual período;
+
+IV - durante o prazo improrrogável previsto no edital de convocação, aquele aprovado em concurso público de provas ou de provas e títulos será convocado com prioridade sobre novos concursados para assumir cargo ou emprego, na carreira;
+
+V - as funções de confiança, exercidas exclusivamente por servidores ocupantes de cargo efetivo, e os cargos em comissão, a serem preenchidos por servidores de carreira nos casos, condições e percentuais mínimos previstos em lei, destinam-se apenas às atribuições de direção, chefia e assessoramento.`,
+    blanks:['direta e indireta','legalidade','impessoalidade','moralidade','publicidade','eficiência','concurso público','dois anos'],
+    distractors:['razoabilidade','supremacia','quatro anos','processo seletivo','sigilo','livre escolha']
   },
   {
-    id:'cf:37i', law:'CF/88 · Administração Pública', art:'Art. 37, I e II (Cargos e Concurso)',
-    full:'A investidura em cargo ou emprego público depende de aprovação prévia em concurso público de provas ou de provas e títulos, de acordo com a natureza e a complexidade do cargo ou emprego, ressalvadas as nomeações para cargo em comissão declarado em lei de livre nomeação e exoneração.',
-    blanks:['aprovação prévia','concurso público','provas e títulos','cargo em comissão','livre nomeação'],
-    distractors:['processo seletivo','estabilidade','posse imediata','função gratificada','indicação direta']
+    id:'cf:37vi_xv', law:'CF/88 — Administração Pública (Arts. 37 a 41)', art:'Art. 37, incisos VI a XV — Sindicato, Greve, PcD, Contratação e Remuneração',
+    full:`VI - é garantido ao servidor público civil o direito à livre associação sindical;
+
+VII - o direito de greve será exercido nos termos e nos limites definidos em lei específica;
+
+VIII - a lei reservará percentual dos cargos e empregos públicos para as pessoas portadoras de deficiência e definirá os critérios de sua admissão;
+
+IX - a lei estabelecerá os casos de contratação por tempo determinado para atender a necessidade temporária de excepcional interesse público;
+
+X - a remuneração dos servidores públicos e o subsídio de que trata o § 4º do art. 39 somente poderão ser fixados ou alterados por lei específica, observada a iniciativa privativa em cada caso, assegurada revisão geral anual, sempre na mesma data e sem distinção de índices;
+
+XI - a remuneração e o subsídio dos ocupantes de cargos, funções e empregos públicos não poderão exceder o subsídio mensal, em espécie, dos Ministros do Supremo Tribunal Federal (teto constitucional), aplicando-se como limite, nos Municípios, o subsídio do Prefeito;
+
+XII - os vencimentos dos cargos do Poder Legislativo e do Poder Judiciário não poderão ser superiores aos pagos pelo Poder Executivo;
+
+XIII - é vedada a vinculação ou equiparação de quaisquer espécies remuneratórias para o efeito de remuneração de pessoal do serviço público;
+
+XV - o subsídio e os vencimentos dos ocupantes de cargos e empregos públicos são irredutíveis.`,
+    blanks:['livre associação sindical','lei específica','necessidade temporária','revisão geral anual','subsídio do Prefeito','irredutíveis'],
+    distractors:['vedada associação','decreto simples','interesse particular','revisão bienal','subsídio do Governador','redutíveis']
   },
   {
-    id:'cf:37iii', law:'CF/88 · Administração Pública', art:'Art. 37, III (Validade do Concurso)',
-    full:'O prazo de validade do concurso público será de até dois anos, prorrogável uma vez, por igual período.',
-    blanks:['dois anos','prorrogável','uma vez','igual período'],
-    distractors:['quatro anos','duas vezes','improrrogável','cinco anos']
+    id:'cf:37xvi_xxi', law:'CF/88 — Administração Pública (Arts. 37 a 41)', art:'Art. 37, incisos XVI a XXI e §§ 1º a 6º — Acumulação, Licitação e Responsabilidade',
+    full:`XVI - é vedada a acumulação remunerada de cargos públicos, exceto, quando houver compatibilidade de horários, observado em qualquer caso o teto constitucional:
+a) a de dois cargos de professor;
+b) a de um cargo de professor com outro técnico ou científico;
+c) a de dois cargos ou empregos privativos de profissionais de saúde, com profissões regulamentadas;
+
+XVII - a proibição de acumular estende-se a empregos e funções e abrange autarquias, fundações, empresas públicas, sociedades de economia mista, suas subsidiárias, e sociedades controladas, direta ou indiretamente, pelo poder público;
+
+XIX - somente por lei específica poderá ser criada autarquia e autorizada a instituição de empresa pública, de sociedade de economia mista e de fundação;
+
+XXI - ressalvados os casos especificados na legislação, as obras, serviços, compras e alienações serão contratados mediante processo de licitação pública que assegure igualdade de condições a todos os concorrentes;
+
+§ 1º A publicidade dos atos, programas, obras, serviços e campanhas dos órgãos públicos deverá ter caráter educativo, informativo ou de orientação social, dela não podendo constar nomes, símbolos ou imagens que caracterizem promoção pessoal de autoridades ou servidores públicos.
+
+§ 4º Os atos de improbidade administrativa importarão a suspensão dos direitos políticos, a perda da função pública, a indisponibilidade dos bens e o ressarcimento ao erário, na forma e gradação previstas em lei, sem prejuízo da ação penal cabível.
+
+§ 6º As pessoas jurídicas de direito público e as de direito privado prestadoras de serviços públicos responderão pelos danos que seus agentes, nessa qualidade, causarem a terceiros, assegurado o direito de regresso contra o responsável nos casos de dolo ou culpa.`,
+    blanks:['vedada','compatibilidade de horários','dois cargos de professor','técnico ou científico','profissionais de saúde','promoção pessoal','dolo ou culpa'],
+    distractors:['permitida','autorização superior','administrativo','três cargos','propaganda partidária','somente dolo']
   },
   {
-    id:'cf:37xvi', law:'CF/88 · Administração Pública', art:'Art. 37, XVI (Acumulação de Cargos)',
-    full:'É vedada a acumulação remunerada de cargos públicos, exceto, quando houver compatibilidade de horários: a de dois cargos de professor; a de um cargo de professor com outro técnico ou científico; a de dois cargos ou empregos privativos de profissionais de saúde, com profissões regulamentadas.',
-    blanks:['vedada','compatibilidade de horários','dois cargos de professor','técnico ou científico','profissionais de saúde'],
-    distractors:['permitida','autorização superior','administrativo','três cargos','dedicação exclusiva']
+    id:'cf:38_39', law:'CF/88 — Administração Pública (Arts. 37 a 41)', art:'Arts. 38 e 39 — Mandato Eletivo e Regime dos Servidores',
+    full:`Art. 38. Ao servidor público da administração direta, autárquica e fundacional, no exercício de mandato eletivo, aplicam-se as seguintes disposições:
+I - tratando-se de mandato eletivo federal, estadual ou distrital, ficará afastado de seu cargo, emprego ou função;
+II - investido no mandato de Prefeito, será afastado do cargo, emprego ou função, sendo-lhe facultado optar pela sua remuneração;
+III - investido no mandato de Vereador, havendo compatibilidade de horários, perceberá as vantagens de seu cargo, emprego ou função, sem prejuízo da remuneração do cargo eletivo, e, não havendo compatibilidade, será aplicada a norma do inciso anterior;
+IV - em qualquer caso que exija o afastamento para o exercício de mandato eletivo, seu tempo de serviço será contado para todos os efeitos legais, exceto para promoção por merecimento.
+
+Art. 39. A União, os Estados, o Distrito Federal e os Municípios instituirão conselho de política de administração e remuneração de pessoal, integrado por servidores designados pelos respectivos Poderes.
+§ 3º Aplica-se aos servidores ocupantes de cargo público o disposto no art. 7º (direitos sociais como salário mínimo, 13º salário, adicional noturno, licença-maternidade, licença-paternidade, férias anuais remuneradas com 1/3 a mais, redução dos riscos inerentes ao trabalho e proibição de diferença de salários por motivo de sexo, idade, cor ou estado civil).`,
+    blanks:['mandato eletivo','Prefeito','optar pela sua remuneração','Vereador','compatibilidade de horários','promoção por merecimento'],
+    distractors:['exonerado do cargo','proibido optar','promoção por antiguidade','sempre acumula','perde o tempo de serviço']
   },
   {
-    id:'cf:41', law:'CF/88 · Servidores Públicos', art:'Art. 41 (Estabilidade — 3 anos)',
-    full:'São estáveis após três anos de efetivo exercício os servidores nomeados para cargo de provimento efetivo em virtude de concurso público. Como condição para a aquisição da estabilidade, é obrigatória a avaliação especial de desempenho por comissão instituída para essa finalidade.',
-    blanks:['três anos','efetivo exercício','provimento efetivo','obrigatória','avaliação especial de desempenho'],
-    distractors:['dois anos','cinco anos','facultativa','cargo em comissão','avaliação anual']
+    id:'cf:41', law:'CF/88 — Administração Pública (Arts. 37 a 41)', art:'Art. 41 completo — Estabilidade e Perda do Cargo',
+    full:`Art. 41. São estáveis após três anos de efetivo exercício os servidores nomeados para cargo de provimento efetivo em virtude de concurso público.
+
+§ 1º O servidor público estável só perderá o cargo:
+I - em virtude de sentença judicial transitada em julgado;
+II - mediante processo administrativo em que lhe seja assegurada ampla defesa;
+III - mediante procedimento de avaliação periódica de desempenho, na forma de lei complementar, assegurada ampla defesa.
+
+§ 2º Invalidada por sentença judicial a demissão do servidor estável, será ele reintegrado, e o eventual ocupante da vaga, se estável, reconduzido ao cargo de origem, sem direito a indenização, aproveitado em outro cargo ou posto em disponibilidade com remuneração proporcional ao tempo de serviço.
+
+§ 3º Extinto o cargo ou declarada a sua desnecessidade, o servidor estável ficará em disponibilidade, com remuneração proporcional ao tempo de serviço, até seu adequado aproveitamento em outro cargo.
+
+§ 4º Como condição para a aquisição da estabilidade, é obrigatória a avaliação especial de desempenho por comissão instituída para essa finalidade.`,
+    blanks:['três anos','efetivo exercício','transitada em julgado','ampla defesa','reintegrado','disponibilidade','avaliação especial de desempenho'],
+    distractors:['dois anos','cinco anos','primeira instância','sem defesa prévia','readaptado','exoneração automática']
   },
   {
-    id:'adm:dir', law:'Noções de Administração Municipal', art:'Administração Direta e Indireta',
-    full:'A Administração Direta é composta pelos órgãos integrados na estrutura da Prefeitura e suas Secretarias Municipais. Já a Administração Indireta é formada por entidades com personalidade jurídica própria: Autarquias, Fundações Públicas, Empresas Públicas e Sociedades de Economia Mista.',
-    blanks:['Administração Direta','Secretarias Municipais','Administração Indireta','personalidade jurídica própria','Autarquias','Empresas Públicas'],
-    distractors:['organizações privadas','sem personalidade jurídica','Câmara Federal','sindicatos','associações civis']
+    id:'adm:principios', law:'Administração Municipal (Princípios e Organização)', art:'Princípios Expressos (LIMPE) e Implícitos',
+    full:`1. PRINCÍPIOS EXPRESSOS (Art. 37, caput, CF/88 — LIMPE):
+• Legalidade: enquanto o particular pode fazer tudo o que a lei não proíbe, a Administração Pública só pode fazer o que a lei autoriza ou determina.
+• Impessoalidade: os atos são imputados ao órgão/entidade, não ao agente; proíbe favorecimentos, perseguições e promoção pessoal em obras/campanhas públicas.
+• Moralidade: exige conduta ética, honesta, leal e de boa-fé — não basta ser legal, o ato precisa ser moral.
+• Publicidade: transparência e divulgação oficial dos atos administrativos como regra (sigilo só nas exceções legais de segurança ou intimidade).
+• Eficiência: prestar o serviço público com presteza, qualidade, economia de recursos e bons resultados para o cidadão.
+
+2. PRINCÍPIOS IMPLÍCITOS (muito cobrados em provas municipais):
+• Supremacia do Interesse Público: o interesse coletivo prevalece sobre o interesse particular quando houver conflito.
+• Indisponibilidade do Interesse Público: o administrador não é dono da coisa pública; não pode abrir mão livremente de bens ou direitos do Município.
+• Autotutela (Súmula 473 STF): a Administração pode ANULAR seus próprios atos ilegais e REVOGAR os convenientes/oportunos.
+• Continuidade do Serviço Público: os serviços essenciais (saúde, água, coleta) não devem ser interrompidos.
+• Razoabilidade e Proporcionalidade: agir com bom senso e adequação entre o meio usado e o fim buscado.`,
+    blanks:['Legalidade','Impessoalidade','Moralidade','Publicidade','Eficiência','Autotutela','ANULAR','REVOGAR'],
+    distractors:['Subjetividade','Sigilo absoluto','Interesse privado','CONVALIDAR','Interrupção livre','Arbitrariedade']
   },
   {
-    id:'adm:est', law:'Estatuto do Servidor (Noções Gerais)', art:'Posse, Exercício e Estágio Probatório',
-    full:'A investidura em cargo público ocorre com a posse. Exercício é o efetivo desempenho das atribuições do cargo. Durante o estágio probatório, o servidor tem avaliadas sua aptidão e capacidade para o desempenho do cargo, observando assiduidade, disciplina, produtividade e responsabilidade.',
-    blanks:['posse','efetivo desempenho','estágio probatório','assiduidade','disciplina','responsabilidade'],
-    distractors:['nomeação','inscrição','exoneração','aposentadoria','férias','licença']
+    id:'adm:org', law:'Administração Municipal (Princípios e Organização)', art:'Administração Municipal: Direta, Indireta, Desconcentração e Descentralização',
+    full:`1. ADMINISTRAÇÃO DIRETA MUNICIPAL:
+É composta pelos órgãos integrados diretamente à estrutura da Prefeitura Municipal (Gabinete do Prefeito, Procuradoria e Secretarias Municipais — Educação, Saúde, Fazenda, Administração, Obras, etc.).
+• Os órgãos NÃO possuem personalidade jurídica própria — atuam em nome do Município.
+• A divisão interna em órgãos chama-se DESCONCENTRAÇÃO (cria hierarquia interna dentro da mesma pessoa jurídica).
+
+2. ADMINISTRAÇÃO INDIRETA MUNICIPAL:
+É composta por entidades criadas para executar atividades descentralizadas, TODAS COM PERSONALIDADE JURÍDICA PRÓPRIA:
+• Autarquias: criadas diretamente por lei específica, direito público, exercem atividades típicas de Estado (ex.: SAAE municipal, institutos de previdência).
+• Fundações Públicas: patrimônio personalizado voltado a fins sociais/culturais/educacionais.
+• Empresas Públicas: capital 100% público, direito privado, criação autorizada por lei.
+• Sociedades de Economia Mista: capital misto (maioria pública), forma de S/A, direito privado, criação autorizada por lei.
+• A transferência de competências para outra pessoa jurídica chama-se DESCENTRALIZAÇÃO (existe vinculação/controle finalístico, e NÃO subordinação hierárquica).`,
+    blanks:['órgãos','NÃO possuem personalidade jurídica própria','DESCONCENTRAÇÃO','PERSONALIDADE JURÍDICA PRÓPRIA','Autarquias','DESCENTRALIZAÇÃO'],
+    distractors:['possuem CNPJ independente','hierarquia absoluta','empresas privadas','centralização','subordinação direta']
   },
   {
-    id:'adm:vac', law:'Estatuto do Servidor (Noções Gerais)', art:'Formas de Provimento e Vacância',
-    full:'A nomeação é a forma originária de provimento em cargo público. Já a vacância do cargo público decorre de exoneração, demissão, promoção, readaptação, aposentadoria, posse em outro cargo inacumulável e falecimento.',
-    blanks:['nomeação','provimento','vacância','exoneração','demissão','aposentadoria'],
-    distractors:['licença','advertência','suspensão','sindicância','estabilidade']
+    id:'lei719:provimento', law:'Estatuto do Servidor de Taiobeiras (Lei 719/93)', art:'Capítulo I — Provimento, Nomeação, Posse, Exercício e Estágio Probatório',
+    full:`ESTATUTO DO SERVIDOR PÚBLICO MUNICIPAL DE TAIOBEIRAS (Lei nº 719/1993 — Estudo Sistemático):
+
+1. CARGO PÚBLICO E PROVIMENTO:
+• Cargo público é o conjunto de atribuições e responsabilidades previstas na estrutura organizacional cometidas a um servidor, criado por lei, com denominação própria e vencimento pago pelos cofres municipais.
+• Provimento é o preenchimento do cargo público. A NOMEAÇÃO é a forma originária de provimento (em caráter efetivo, mediante concurso público, ou em comissão, de livre nomeação e exoneração).
+• Outras formas derivadas de provimento: promoção, readaptação (limitação física/mental), reversão (retorno do aposentado), reintegração (anulação da demissão do estável), recondução (retorno ao cargo anterior) e aproveitamento (retorno da disponibilidade).
+
+2. POSSE, EXERCÍCIO E ESTÁGIO PROBATÓRIO:
+• Posse: é a aceitação expressa das atribuições, deveres e responsabilidades do cargo — é com a POSSE que ocorre a investidura no cargo público!
+• Exercício: é o efetivo desempenho das atribuições do cargo público.
+• Estágio Probatório (3 anos conforme CF/88 art. 41): período em que a aptidão e capacidade do servidor são avaliadas quanto a: assiduidade, disciplina, capacidade de iniciativa, produtividade e responsabilidade.
+• Estabilidade: adquirida após 3 anos de efetivo exercício e aprovação na avaliação especial de desempenho.`,
+    blanks:['NOMEAÇÃO','readaptação','reintegração','POSSE','Exercício','assiduidade','produtividade'],
+    distractors:['inscrição','exoneração','licença','demissão','férias','aposentadoria']
+  },
+  {
+    id:'lei719:direitos', law:'Estatuto do Servidor de Taiobeiras (Lei 719/93)', art:'Capítulo II — Vacância, Direitos, Licenças, Deveres e Processo Disciplinar',
+    full:`1. VACÂNCIA DO CARGO PÚBLICO (formas pelas quais o cargo fica vago):
+• Exoneração (a pedido ou de ofício — NÃO é punição!);
+• Demissão (é penalidade disciplinar grave!);
+• Promoção, readaptação, aposentadoria, posse em outro cargo inacumulável e falecimento.
+
+2. DIREITOS, VANTAGENS E LICENÇAS:
+• Vencimento (retribuição básica fixada em lei) vs. Remuneração (vencimento + vantagens pecuniárias permanentes).
+• Férias anuais remuneradas com acréscimo de 1/3; 13º salário (gratificação natalina); adicionais (insalubridade, periculosidade, noturno, horas extras).
+• Principais licenças: tratamento de saúde, gestante/maternidade, paternidade, motivo de doença em pessoa da família, serviço militar, atividade política, trato de interesses particulares (sem remuneração, a critério da Administração).
+
+3. DEVERES, PROIBIÇÕES E PROCESSO DISCIPLINAR:
+• Deveres: exercer com zelo e dedicação as atribuições; ser leal às instituições; observar normas legais; cumprir ordens superiores (exceto quando manifestamente ilegais); atender com presteza o público; manter conduta compatível com a moralidade; ser assíduo e pontual.
+• Penalidades disciplinares: advertência, suspensão, demissão, cassação de aposentadoria/disponibilidade e destituição de cargo em comissão.
+• Sempre é assegurado o contraditório e a ampla defesa (sindicância e processo administrativo disciplinar - PAD).
+
+Obs.: Confira sempre o texto integral atualizado da Lei 719/93 no botão "Texto integral / Portal oficial ↗" acima.`,
+    blanks:['Exoneração','Demissão','Vencimento','Remuneração','manifestamente ilegais','ampla defesa'],
+    distractors:['punição leve','sempre remunerada','ordens verbais','sem defesa','promovido']
+  },
+  {
+    id:'leis:1361_1363', law:'Leis Municipais de Taiobeiras (1.361, 1.362 e 1.363/19)', art:'Estrutura Orgânica (Lei 1.361/19) e Planos de Cargos e Carreira (Leis 1.362/19 e 1.363/19)',
+    full:`LEGISLAÇÃO ORGANIZACIONAL DO MUNICÍPIO DE TAIOBEIRAS – MG (Anexo IV do Edital):
+
+1. ESTRUTURA ORGÂNICA MUNICIPAL — Lei nº 1.361/2019:
+• Define como o Poder Executivo de Taiobeiras se organiza administrativamente: Gabinete do Prefeito, órgãos de assessoramento direto (Procuradoria, Controladoria) e Secretarias Municipais (Administração, Fazenda, Educação, Saúde, Assistência Social, Obras, Agricultura, etc.).
+• Estabelece competências de cada secretaria, níveis hierárquicos (departamentos, divisões, setores) e a coordenação entre os órgãos municipais.
+
+2. PLANO DE CARGOS, REMUNERAÇÃO E CARREIRA DA PREFEITURA — Lei nº 1.362/2019:
+• Organiza os cargos efetivos dos servidores da Prefeitura em grupos ocupacionais, classes e níveis/padrões de vencimento.
+• Define os requisitos de escolaridade (fundamental, médio, técnico, superior), jornada de trabalho semanal, atribuições gerais de cargos como Assistente Administrativo, Agente Fazendário, Auxiliar de Arquivo e Fiscal de Tributos.
+• Regras de desenvolvimento na carreira: progressão horizontal (por tempo/avaliação de desempenho) e promoção vertical (por qualificação/titulação).
+
+3. PLANO DE CARGOS, REMUNERAÇÃO E CARREIRA DO MAGISTÉRIO — Lei nº 1.363/2019 (específico para Auxiliar de Secretaria Escolar):
+• Estrutura a carreira dos profissionais da educação municipal, incluindo quadro de apoio escolar, atribuições na secretaria escolar, jornada, avaliação de desempenho e valorização profissional.
+
+Dica de estudo: clique no botão "Texto integral / Portal oficial ↗" acima para consultar eventuais alterações recentes aprovadas pela Câmara Municipal de Taiobeiras.`,
+    blanks:['Estrutura Orgânica','Secretarias Municipais','grupos ocupacionais','progressão','Magistério'],
+    distractors:['Poder Judiciário','leis federais','eleição direta','contrato privado','ensino superior apenas']
   }
 ];
 
@@ -2375,7 +2510,7 @@ function renderLayoutChrome() {
         <div class="alt-top-bar">
           <button onclick="goView('hoje')" style="display:flex;align-items:center;gap:8px;">
             <span style="width:28px;height:28px;border-radius:8px;background:var(--primary);color:#fff;font-weight:800;font-size:16px;display:inline-flex;align-items:center;justify-content:center;">s</span>
-            <span class="brand-logo" style="font-size:18px;"><span class="part-a">study</span><span class="part-b">era.</span></span>
+            <span class="brand-logo" style="font-size:18px;"><span class="part-a">trilha</span><span class="part-b">posse.</span></span>
           </button>
           <div class="alt-top-pills">
             ${NAV_PILLARS.map(p => {
@@ -2550,7 +2685,7 @@ function goView(view) {
   const t = document.getElementById('view-'+view); if (t) t.classList.add('active');
   const _grp = getActiveNavGroup(view);
   document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active', b.dataset.group ? b.dataset.group===_grp : b.dataset.view===view));
-  const [h,s] = VIEW_TITLES[view] || ['studyera.',''];
+  const [h,s] = VIEW_TITLES[view] || ['Trilha da Posse',''];
   document.getElementById('pageHeading').textContent = h;
   if (view === 'hoje') renderDailyQuote(); else document.getElementById('pageSub').textContent = s;
   document.getElementById('sidebar').classList.remove('mobile-open');
@@ -3304,7 +3439,7 @@ function renderSolverCardOnly() {
 }
 
 /* ==================== FEATURE 3: LEI SECA (MODO LEITURA + TREINO DE LACUNAS) ==================== */
-let leiMode = 'lacunas'; // 'lacunas' | 'leitura' | 'lista'
+let leiMode = 'leitura'; // 'leitura' | 'lacunas' | 'lista'
 let leiIdx = 0;
 let leiFilled = {}; // {blankIdx: {word, ok}}
 let leiActiveBlank = 0;
@@ -3648,7 +3783,7 @@ function renderQSubtab() {
             <div style="display:flex;gap:6px;align-items:center;">
               <button class="btn btn-outline btn-sm" title="Diminuir fonte" onclick="leiFontSize=Math.max(13,leiFontSize-1);renderQSubtab();">A-</button>
               <button class="btn btn-outline btn-sm" title="Aumentar fonte" onclick="leiFontSize=Math.min(20,leiFontSize+1);renderQSubtab();">A+</button>
-              ${LEI_OFFICIAL_URLS[readLaw] ? `<a class="btn btn-soft btn-sm" href="${LEI_OFFICIAL_URLS[readLaw]}" target="_blank" rel="noopener">Texto integral no Planalto ↗</a>` : ''}
+              ${LEI_OFFICIAL_URLS[readLaw] ? `<a class="btn btn-soft btn-sm" href="${LEI_OFFICIAL_URLS[readLaw]}" target="_blank" rel="noopener">Texto integral / Portal oficial ↗</a>` : ''}
             </div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap;">
@@ -3663,7 +3798,7 @@ function renderQSubtab() {
                   <strong style="font-size:14px;color:var(--primary);">${escHtml(a.art)}</strong>
                   <button class="btn btn-soft btn-sm" style="font-size:11px;padding:3px 9px;" onclick="leiSelectedLaw='';leiIdx=${globalIdx};leiMode='lacunas';resetLeiState();renderQSubtab();">Treinar lacunas deste artigo →</button>
                 </div>
-                <div style="font-size:${leiFontSize}px;line-height:1.85;color:var(--text);">${escHtml(a.full)}</div>
+                <div style="font-size:${leiFontSize}px;line-height:1.8;color:var(--text);white-space:pre-line;">${escHtml(a.full)}</div>
               </div>`;
             }).join('') : '<div style="padding:18px;color:var(--text-muted);font-size:13px;">Nenhum artigo encontrado com esse termo nesta lei.</div>'}
           </div>
@@ -3672,7 +3807,34 @@ function renderQSubtab() {
           <tbody>${(state.lsArticles||[]).map(a=>`<tr><td><strong>${a.law}</strong></td><td><span class="badge primary">${a.art}</span></td><td>Nível ${a.lv}</td><td class="tabular">${a.ok}/${a.er}</td><td class="tabular">${fmtDateBR(a.due)}</td></tr>`).join('')}</tbody></table></div></div>`
       }`;
   }
+  else if (qSubtab === 'office') {
+    const mode = window._officePracticeMode || 'word';
+    const src = mode === 'excel' ? 'pratica/excel.html' : 'pratica/word.html';
+    box.innerHTML = `
+      <div class="card" style="padding:12px 14px;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn ${mode==='word'?'btn-primary':'btn-outline'} btn-sm" onclick="window._officePracticeMode='word';renderQSubtab();">📝 Prática Interativa de Word</button>
+            <button class="btn ${mode==='excel'?'btn-primary':'btn-outline'} btn-sm" onclick="window._officePracticeMode='excel';renderQSubtab();">📊 Prática Interativa de Excel</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span style="font-size:12px;color:var(--text-muted);">Treine fórmulas, atalhos e comandos na prática!</span>
+            <a class="btn btn-soft btn-sm" href="${src}" target="_blank" rel="noopener">Abrir em tela cheia ↗</a>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <iframe src="${src}" title="Prática interativa de ${mode==='excel'?'Excel':'Word'}" style="width:100%;height:calc(100vh - 230px);min-height:680px;border:0;display:block;background:#fff;"></iframe>
+      </div>`;
+  }
   if (window.lucide) lucide.createIcons();
+}
+function openOfficePractice(which) {
+  window._officePracticeMode = which === 'excel' ? 'excel' : 'word';
+  qSubtab = 'office';
+  goView('questoes');
+  document.querySelectorAll('#qSubtabBar .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.qtab === 'office'));
+  renderQSubtab();
 }
 
 function addQToNotebook(qid, nbId) {
@@ -6965,11 +7127,11 @@ function renderConfig(){ renderNotaCfg(); renderExtImportCard();
 }
 function handleBackupUpload(ev){ const f=ev.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const p=JSON.parse(r.result); state.backupSnapshot={fileName:f.name,ts:Date.now()}; saveState(); document.getElementById('importReportBox').innerHTML=`<div style="color:var(--success);font-size:12.5px;"><strong>Validado:</strong> ${Object.keys(p).length} módulos preservados.</div>`; document.getElementById('undoImportBtn').style.display='inline-flex'; showToast('Backup importado!'); }catch(e){ showToast('JSON inválido'); } }; r.readAsText(f); }
 function undoLastImport(){ state.backupSnapshot=null; saveState(); document.getElementById('importReportBox').innerHTML=''; document.getElementById('undoImportBtn').style.display='none'; showToast('Desfeito.'); }
-function exportFullBackup(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'studyera.',exportedAt:new Date().toISOString(),state,data:REAL},null,2)],{type:'application/json'})); a.download='studyera-backup.json'; a.click(); }
-function exportICS(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(["BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nDTSTART:20270117T080000\nSUMMARY:Prova SETEC\nEND:VEVENT\nEND:VCALENDAR"],{type:'text/calendar'})); a.download='studyera.ics'; a.click(); }
+function exportFullBackup(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'trilha-da-posse',exportedAt:new Date().toISOString(),state,data:REAL},null,2)],{type:'application/json'})); a.download='trilha-da-posse-gislene-backup.json'; a.click(); }
+function exportICS(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(["BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nDTSTART:20270117T080000\nSUMMARY:Simulado Taiobeiras\nEND:VEVENT\nEND:VCALENDAR"],{type:'text/calendar'})); a.download='trilha-da-posse.ics'; a.click(); }
 function toggleGamif(){ state.gamification=!state.gamification; saveState(); document.getElementById('gamifToggleBtn').textContent=state.gamification?'Ativado':'Desativado'; }
 
-document.getElementById('openSearchBtn').onclick = () => { openModal(`<h3 style="font-size:17px;margin-bottom:8px;">Ir rápido / Buscar no studyera.</h3><input class="input" id="gSearchInput" placeholder="Digite Sessões, Desempenho, Aparência, Simulados, Cronômetro, Questões..." oninput="runFullGlobalSearch(this.value)" onkeydown="if(event.key==='Enter'){const b=document.querySelector('#gSearchRes button[data-gsearch-idx=\"0\"]');if(b){event.preventDefault();b.click();}}" autofocus /><div id="gSearchRes" style="margin-top:12px;max-height:58vh;overflow-y:auto;"></div>`); runFullGlobalSearch(''); };
+document.getElementById('openSearchBtn').onclick = () => { openModal(`<h3 style="font-size:17px;margin-bottom:8px;">Ir rápido / Buscar no Trilha da Posse</h3><input class="input" id="gSearchInput" placeholder="Digite Sessões, Desempenho, Aparência, Simulados, Cronômetro, Questões..." oninput="runFullGlobalSearch(this.value)" onkeydown="if(event.key==='Enter'){const b=document.querySelector('#gSearchRes button[data-gsearch-idx=\"0\"]');if(b){event.preventDefault();b.click();}}" autofocus /><div id="gSearchRes" style="margin-top:12px;max-height:58vh;overflow-y:auto;"></div>`); runFullGlobalSearch(''); };
 document.getElementById('notifBtn').onclick = openNotificationsModal;
 document.getElementById('btnAddExamSide').onclick = () => openModal(`<h3 style="font-size:17px;margin-bottom:12px;">Adicionar concurso</h3><input class="input" id="neName" placeholder="Ex.: TJ-SP" style="margin-bottom:12px;" /><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="const n=document.getElementById('neName').value.trim();if(n){state.exams.push({id:n.toUpperCase(),name:n,full:n,date:'2027-06-20',cargos:['Geral'],color:'#EB8568'});saveState();renderExamSelectors();closeModal();showToast('Concurso adicionado!');}">Criar</button></div>`);
 
