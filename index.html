@@ -994,7 +994,7 @@ textarea { resize: vertical; }
           <div class="tab-bar" style="margin-bottom:0;">
             <button class="tab-btn active" onclick="setPlanMode('diaria',this)">Diária</button>
             <button class="tab-btn" onclick="setPlanMode('semanal',this)">Semanal</button>
-            <button class="tab-btn" onclick="setPlanMode('mensal',this)">Plano completo (36 dias · 12 sem.)</button>
+            <button class="tab-btn" onclick="setPlanMode('mensal',this)">Plano completo (96 dias · 16 sem.)</button>
           </div>
           <div style="display:flex;gap:8px;">
             <button class="btn btn-outline" onclick="exportICS()">Exportar .ics</button>
@@ -2060,8 +2060,8 @@ let state = {
   geminiProjectUrl: 'https://gemini.google.com/app',
   notebookUrl: 'https://notebooklm.google.com/',
   examAlerts: [
-    { id:'al1', exam:'TAIOBEIRAS', date:'', title:'Modo Pré-Edital: foco em construir base sólida (2h/dia · 6h/semana)', type:'edital' },
-    { id:'al2', exam:'TAIOBEIRAS', date:'', title:'Metas progressivas de acertos: Mês 1 (50–60%) · Mês 2 (65–75%) · Mês 3 (75–85%)', type:'aviso' }
+    { id:'al1', exam:'TAIOBEIRAS', date:'', title:'Plano Pré-Edital (16 semanas · 2h/dia · 6 dias/semana · Domingo livre)', type:'edital' },
+    { id:'al2', exam:'TAIOBEIRAS', date:'', title:'Metas progressivas: Sem. 1–4 (50–60%) · 5–8 (60–70%) · 9–12 (70–80%) · 13–16 (80–90%)', type:'aviso' }
   ],
   planOverrides: {},
   topicOverrides: {},
@@ -2129,17 +2129,42 @@ function inferBlockSubj(text, fallbackSubj) {
   return 'Administração Pública';
 }
 
+function getVideoInfoForBlock(subj, topic, week, explicitUrl, explicitProf) {
+  const cleanTopic = String(topic || '').replace(/^(Português|Matemática|Informática|Administração(\s+Pública)?)\s*:\s*/i, '').trim();
+  if (explicitUrl) return { url: explicitUrl, prof: explicitProf || 'YouTube' };
+  const s = String(subj || '');
+  let prof = 'YouTube', q = cleanTopic + ' concurso';
+  if (s === 'Português') {
+    prof = 'Álvaro Ferreira';
+    q = 'Álvaro Ferreira português concursos ' + cleanTopic;
+  } else if (s === 'Matemática') {
+    const useGis = Number(week || 1) <= 6;
+    prof = useGis ? 'Gis com Giz' : 'Professor Ferretto';
+    q = prof + ' ' + cleanTopic;
+  } else if (s === 'Informática') {
+    prof = 'Renato da Costa';
+    q = 'Renato da Costa informática concursos ' + cleanTopic;
+  } else {
+    prof = 'Herbert Almeida';
+    q = 'Herbert Almeida direito administrativo ' + cleanTopic;
+  }
+  return { url: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q), prof };
+}
+
 function getPlanDays() {
   const todayISO = getTodayISO();
   return (REAL.plan || []).map(d => {
     const ov = state.planOverrides[d.dayNum] || {};
     const merged = Object.assign({}, d, ov);
+    const hasB3 = Boolean(String(merged.b3 || '').trim());
     const baseDone = Boolean(merged.done);
     const b1Done = ov.b1Done !== undefined ? Boolean(ov.b1Done) : baseDone;
     const b2Done = ov.b2Done !== undefined ? Boolean(ov.b2Done) : baseDone;
-    const done = ov.b1Done !== undefined || ov.b2Done !== undefined ? (b1Done && b2Done) : baseDone;
+    const b3Done = hasB3 ? (ov.b3Done !== undefined ? Boolean(ov.b3Done) : baseDone) : true;
+    const anySlotOv = ov.b1Done !== undefined || ov.b2Done !== undefined || (hasB3 && ov.b3Done !== undefined);
+    const done = anySlotOv ? (b1Done && b2Done && b3Done) : baseDone;
     const isOverdue = !done && Boolean(merged.date) && merged.date < todayISO;
-    return Object.assign(merged, { b1Done, b2Done, done, isOverdue });
+    return Object.assign(merged, { hasB3, b1Done, b2Done, b3Done, done, isOverdue });
   });
 }
 
@@ -2153,19 +2178,29 @@ function getTodayPlanItems(isC) {
   const pushBlock = (d, slot, overdue) => {
     const text = String(d[slot] || '').trim();
     if (!text || /^livre\s*\/?\s*revis/i.test(text)) return;
-    const isDone = slot === 'b1' ? d.b1Done : d.b2Done;
-    const doneAt = slot === 'b1' ? d.b1DoneAt : d.b2DoneAt;
-    // Se já foi concluído em outro dia anterior, não mostra mais hoje
+    const isDone = slot === 'b1' ? d.b1Done : (slot === 'b2' ? d.b2Done : d.b3Done);
+    const doneAt = slot === 'b1' ? d.b1DoneAt : (slot === 'b2' ? d.b2DoneAt : d.b3DoneAt);
     if (isDone && doneAt && doneAt !== todayISO) return;
     if (isDone && !doneAt && d.date && d.date < todayISO) return;
+    const defaultSubj = slot === 'b1' ? 'Português' : (slot === 'b2' ? 'Matemática' : inferBlockSubj(text, d.qSubj));
+    const subj = inferBlockSubj(text, defaultSubj);
+    const min = Number(slot === 'b1' ? d.b1Min : (slot === 'b2' ? d.b2Min : d.b3Min)) || (slot === 'b3' ? 30 : 45);
+    const vUrl = slot === 'b1' ? d.v1 : (slot === 'b2' ? d.v2 : d.v3);
+    const vProf = slot === 'b1' ? d.p1 : (slot === 'b2' ? d.p2 : d.p3);
+    const vid = getVideoInfoForBlock(subj, text, d.week, vUrl, vProf);
     items.push({
       id: `plan_${d.dayNum}_${slot}`,
       kind: 'plan',
       dayNum: d.dayNum,
+      week: d.week || Math.ceil(d.dayNum / 6),
+      wd: d.wd || '',
       slot,
-      subj: inferBlockSubj(text, d.qSubj),
+      subj,
       topic: text,
-      min: 90,
+      min,
+      videoUrl: vid.url,
+      videoProf: vid.prof,
+      lawRef: Boolean(slot === 'b3' && d.lawRef),
       done: isDone,
       overdue: Boolean(overdue && !isDone),
       planDate: d.date || null
@@ -2175,23 +2210,25 @@ function getTodayPlanItems(isC) {
   // 1) Todos os dias atrasados (com data anterior a hoje e ainda não concluídos) migram automaticamente para hoje
   days.forEach(d => {
     if (d.date && d.date < todayISO) {
-      const hasPending = !d.b1Done || !d.b2Done;
-      const doneToday = d.b1DoneAt === todayISO || d.b2DoneAt === todayISO;
+      const hasPending = !d.b1Done || !d.b2Done || (d.hasB3 && !d.b3Done);
+      const doneToday = d.b1DoneAt === todayISO || d.b2DoneAt === todayISO || d.b3DoneAt === todayISO;
       if (hasPending || doneToday) {
         usedDays.add(d.dayNum);
         pushBlock(d, 'b1', true);
         pushBlock(d, 'b2', true);
+        if (d.hasB3) pushBlock(d, 'b3', true);
       }
     }
   });
 
-  // 2) Dia agendado para hoje OU próximo dia pendente do plano (ex: Dia 19)
+  // 2) Dia agendado para hoje OU próximo dia pendente do plano
   const scheduledToday = days.find(d => d.date === todayISO);
   const nextPending = scheduledToday || days.find(d => !d.done && !usedDays.has(d.dayNum));
   if (nextPending && !usedDays.has(nextPending.dayNum)) {
     usedDays.add(nextPending.dayNum);
     pushBlock(nextPending, 'b1', false);
     pushBlock(nextPending, 'b2', false);
+    if (nextPending.hasB3) pushBlock(nextPending, 'b3', false);
   }
 
   // 3) Atividades manuais sincronizadas com o Plano de Estudos (migram automaticamente para o dia seguinte se não concluídas)
@@ -2664,7 +2701,7 @@ function nextDailyQuote() {
 
 const VIEW_TITLES = {
   hoje:['Olá, Gislene!','Preparação do zero · 2h/dia · meta de 6h/semana.'],
-  plano:['Plano de estudos (12 semanas)','Trilha linear do mais básico ao avançado · 36 dias de 2h.'],
+  plano:['Plano de estudos (16 semanas)','Trilha linear do zero ao pré-edital · 96 dias de 2h (Seg–Sáb · Domingo livre).'],
   materias:['Matérias e mapa de domínio','Edital hierárquico com domínio, acertos, horas e revisões.'],
   revisoes:['Central de revisões','Atrasadas, hoje, próximas e concluídas.'],
   sessoes:['Sessões de estudo e modo foco','Cronômetro principal + cronômetro simultâneo da questão.'],
@@ -4116,8 +4153,8 @@ function runFullGlobalSearch(q) {
     .forEach(e => hits.push({ where:'Caderno de Erros', title:e.txt.slice(0,90)+'...', sub:`${e.subj} · ${e.mot}`, act:`closeModal();goView('erros');document.getElementById('errSearch').value='${raw.replace(/'/g,'')}';renderErrors();` }));
   LEI_TEXTS.filter(l => _normSearch(l.law + ' ' + l.full).includes(ql)).slice(0,2)
     .forEach(l => hits.push({ where:'Lei Seca', title:`${l.law} · ${l.art}`, sub:l.full.slice(0,80)+'...', act:`closeModal();goView('questoes');setQSubtab('leiseca');` }));
-  (REAL.plan||[]).filter(p => _normSearch(p.b1 + ' ' + p.b2).includes(ql)).slice(0,2)
-    .forEach(p => hits.push({ where:`Plano · Dia ${p.dayNum}`, title:p.b1, sub:p.b2, act:`closeModal();goView('plano');` }));
+  (REAL.plan||[]).filter(p => _normSearch(p.b1 + ' ' + p.b2 + ' ' + (p.b3 || '')).includes(ql)).slice(0,2)
+    .forEach(p => hits.push({ where:`Plano · Dia ${p.dayNum}`, title:p.b1, sub:[p.b2, p.b3].filter(Boolean).join(' · '), act:`closeModal();selectedPlanDay=${p.dayNum};goView('plano');` }));
 
   res.innerHTML = hits.length ? hits.map((h, i) => `
     <button class="task-item" data-gsearch-idx="${i}" style="width:100%;text-align:left;border:1px solid ${i===0?'var(--primary)':'var(--border)'};background:${h.kind==='feat'?'var(--surface-2)':'var(--surface)'};margin-bottom:6px;" onclick="${h.act}">
@@ -4133,12 +4170,27 @@ function runFullGlobalSearch(q) {
 
 function openNotificationsModal() {
   const alerts = state.examAlerts || [];
+  const allRevs = getAllReviews();
+  const overdueRevs = allRevs.filter(r => r.status === 'overdue');
+  const todayRevs = allRevs.filter(r => r.status === 'today');
+  const upcomingRevs = allRevs.filter(r => r.status === 'upcoming');
+  const revBlocks = [];
+  if (overdueRevs.length > 0) {
+    revBlocks.push(`<div style="padding:10px 12px;border-radius:11px;background:var(--danger-bg);color:var(--danger);font-size:13px;"><strong>${overdueRevs.length} ${overdueRevs.length === 1 ? 'revisão atrasada' : 'revisões atrasadas'}</strong> aguardando na central.</div>`);
+  }
+  if (todayRevs.length > 0) {
+    const names = todayRevs.slice(0, 3).map(r => `${escHtml(r.topic || r.subj)}${r.stage ? ' (' + escHtml(r.stage) + ')' : ''}`).join(', ');
+    const extra = todayRevs.length > 3 ? ` e +${todayRevs.length - 3}` : '';
+    revBlocks.push(`<div style="padding:10px 12px;border-radius:11px;background:var(--tint-1);font-size:13px;"><strong>${todayRevs.length} ${todayRevs.length === 1 ? 'revisão hoje' : 'revisões hoje'}:</strong> ${names}${extra}.</div>`);
+  }
+  if (!revBlocks.length) {
+    revBlocks.push(`<div style="padding:10px 12px;border-radius:11px;background:rgba(22,163,74,.10);color:#15803D;font-size:13px;"><strong>Tudo em dia!</strong> Nenhuma revisão atrasada ou pendente para hoje.${upcomingRevs.length ? ` (${upcomingRevs.length} agendada${upcomingRevs.length === 1 ? '' : 's'} para os próximos dias)` : ''}</div>`);
+  }
   openModal(`
     <h3 style="font-size:18px;margin-bottom:12px;">Central de Notificações &amp; Concursos</h3>
     <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px;">Estudos &amp; Revisões</div>
     <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px;">
-      <div style="padding:10px 12px;border-radius:11px;background:var(--danger-bg);color:var(--danger);font-size:13px;"><strong>28 revisões atrasadas</strong> aguardando na central.</div>
-      <div style="padding:10px 12px;border-radius:11px;background:var(--tint-1);font-size:13px;"><strong>2 revisões hoje:</strong> Concordância verbal (R7) e Compras públicas (R7).</div>
+      ${revBlocks.join('')}
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <span style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Atualizações &amp; Datas dos Concursos</span>
@@ -4807,13 +4859,13 @@ function renderHome() {
   const studiedTopics = editalTopics.filter(t => t.studied).length;
   const planDays = getPlanDays().filter(d => (d.exam || 'TAIOBEIRAS') === targetExam);
   const planDone = planDays.filter(d => d.done).length;
-  const curWeek = Math.min(12, Math.floor(planDone / 3) + 1);
+  const curWeek = Math.min(16, Math.floor(planDone / 6) + 1);
   if (curEx.date) {
     const dLeft = daysUntil(curEx.date);
     document.getElementById('heroCountdown').textContent = dLeft + (dLeft === 1 ? ' dia' : ' dias');
     document.getElementById('heroExamDate').textContent = `${fmtShortDateBR(curEx.date)} · ${studiedTopics}/${editalTopics.length} do edital`;
   } else {
-    document.getElementById('heroCountdown').textContent = `Semana ${curWeek}/12`;
+    document.getElementById('heroCountdown').textContent = `Semana ${curWeek}/16`;
     document.getElementById('heroExamDate').textContent = `Sem data fixa · ${studiedTopics}/${editalTopics.length} do edital`;
   }
   const pp = editalTopics.length ? Math.round(studiedTopics / editalTopics.length * 100) : 0;
@@ -4873,14 +4925,18 @@ function renderHome() {
     else if (item.kind === 'plan') badges.push(`<span class="badge neutral" style="font-size:10px;padding:1px 6px;">Dia ${item.dayNum}</span>`);
     else if (item.isReview) badges.push('<span class="badge primary" style="font-size:10px;padding:1px 6px;">Revisão</span>');
     const safeTopic = String(item.topic || '').replace(/'/g, '').replace(/"/g, '&quot;');
+    const vid = item.videoUrl ? { url: item.videoUrl, prof: item.videoProf || 'YouTube' } : getVideoInfoForBlock(item.subj, item.topic, item.week || 1);
+    const lawBtn = item.lawRef ? `<button class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:11px;white-space:nowrap;" title="Abrir leis municipais no app" onclick="event.stopPropagation();goView('questoes');setQSubtab('leiseca');">📜 Lei</button>` : '';
     return `<div class="task-item" style="${item.overdue && !item.done ? 'border-left:3px solid var(--danger);padding-left:10px;' : (isPrio && !item.done ? 'border-left:3px solid var(--warn, #D97706);padding-left:10px;' : '')}">
       <button class="task-check ${item.done ? 'done' : ''}" onclick="${checkAction}">${item.done ? '<i data-lucide="check" style="width:13px;height:13px;"></i>' : ''}</button>
       <div style="flex:1;min-width:0;">
-        <div class="task-title ${item.done ? 'done' : ''}">${escHtml(item.subj)} · ${escHtml(item.topic)}</div>
+        <div class="task-title ${item.done ? 'done' : ''}">${escHtml(item.topic)}</div>
         <div class="task-meta" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;">
-          <span>${item.min} min</span>${badges.join('')}
+          <span>${item.min} min</span>${badges.join('')}<span style="color:var(--text-soft);">· ${escHtml(vid.prof)}</span>
         </div>
       </div>
+      <a class="btn btn-soft btn-sm" href="${vid.url}" target="_blank" rel="noopener" onclick="event.stopPropagation();" title="Assistir aula com ${escHtml(vid.prof)} no YouTube" style="padding:4px 9px;font-size:11.5px;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:4px;"><i data-lucide="play-circle" style="width:13px;height:13px;"></i>Vídeo</a>
+      ${lawBtn}
       <button class="icon-btn" style="width:28px;height:28px;${isPrio ? 'color:#D97706;' : ''}" title="${isPrio ? 'Remover prioridade' : 'Priorizar no topo de hoje'}" onclick="toggleTodayPriority('${item.id}')"><i data-lucide="star" style="width:13px;height:13px;${isPrio ? 'fill:#F59E0B;' : ''}"></i></button>
       <button class="icon-btn" style="width:28px;height:28px;" title="${editTitle}" onclick="${editAction}"><i data-lucide="${item.kind === 'plan' ? 'arrow-left-right' : 'pencil'}" style="width:13px;height:13px;"></i></button>
       <button class="play-mini" title="Iniciar cronômetro" onclick="startActivityTimer('${escHtml(item.subj)}','${safeTopic}',${item.min})"><i data-lucide="play" style="width:13px;height:13px;"></i></button>
@@ -4989,16 +5045,20 @@ function togglePlanBlockDone(dayNum, slot) {
   const d = days.find(x => x.dayNum === dayNum);
   if (!d) return;
   const todayISO = getTodayISO();
-  const doneKey = slot === 'b1' ? 'b1Done' : 'b2Done';
-  const doneAtKey = slot === 'b1' ? 'b1DoneAt' : 'b2DoneAt';
-  const nextVal = !(slot === 'b1' ? d.b1Done : d.b2Done);
-  const otherVal = slot === 'b1' ? d.b2Done : d.b1Done;
+  const doneKey = slot + 'Done';
+  const doneAtKey = slot + 'DoneAt';
+  const curVal = Boolean(d[doneKey]);
+  const nextVal = !curVal;
+  const b1 = slot === 'b1' ? nextVal : d.b1Done;
+  const b2 = slot === 'b2' ? nextVal : d.b2Done;
+  const b3 = d.hasB3 ? (slot === 'b3' ? nextVal : d.b3Done) : true;
+  const allDone = b1 && b2 && b3;
   const patch = {
     [doneKey]: nextVal,
     [doneAtKey]: nextVal ? todayISO : null,
-    done: nextVal && otherVal
+    done: allDone
   };
-  if (nextVal && otherVal && !d.date) patch.date = todayISO;
+  if (allDone && !d.date) patch.date = todayISO;
   updatePlanDay(dayNum, patch);
   if (window.lucide) lucide.createIcons();
   showToast(nextVal ? `Concluído: ${d[slot]}` : `Reaberto: ${d[slot]}`);
@@ -5692,8 +5752,10 @@ function togglePlanDayDone(dayNum) {
     done: nextDone,
     b1Done: nextDone,
     b2Done: nextDone,
+    b3Done: nextDone,
     b1DoneAt: nextDone ? todayISO : null,
-    b2DoneAt: nextDone ? todayISO : null
+    b2DoneAt: nextDone ? todayISO : null,
+    b3DoneAt: nextDone ? todayISO : null
   });
   showToast(nextDone ? `Dia ${dayNum} marcado como concluído!` : `Dia ${dayNum} reaberto como pendente.`);
 }
@@ -5706,12 +5768,16 @@ function openEditPlanDayModal(dayNum) {
     <h3 style="font-size:17px;margin-bottom:4px;">Editar Dia ${d.dayNum} do Plano</h3>
     <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Altere matérias, blocos, data ou status deste dia.</p>
     <div style="margin-bottom:10px;">
-      <label style="font-size:12px;font-weight:600;">Bloco 1</label>
+      <label style="font-size:12px;font-weight:600;">Bloco 1 (45 min · Português)</label>
       <input class="input" id="epB1" value="${esc(d.b1)}" style="margin-top:4px;" />
     </div>
     <div style="margin-bottom:10px;">
-      <label style="font-size:12px;font-weight:600;">Bloco 2</label>
+      <label style="font-size:12px;font-weight:600;">Bloco 2 (45 min · Matemática)</label>
       <input class="input" id="epB2" value="${esc(d.b2)}" style="margin-top:4px;" />
+    </div>
+    <div style="margin-bottom:10px;">
+      <label style="font-size:12px;font-weight:600;">Bloco 3 (30 min · Complementar)</label>
+      <input class="input" id="epB3" value="${esc(d.b3 || '')}" style="margin-top:4px;" />
     </div>
     <div class="grid-2" style="gap:8px;margin-bottom:12px;">
       <div>
@@ -5736,16 +5802,20 @@ function openEditPlanDayModal(dayNum) {
 function saveEditPlanDay(dayNum) {
   const isDone = document.getElementById('epDone').checked;
   const todayISO = getTodayISO();
+  const b3Val = (document.getElementById('epB3')?.value || '').trim();
   updatePlanDay(dayNum, {
     b1: document.getElementById('epB1').value.trim() || 'Livre / Revisão',
     b2: document.getElementById('epB2').value.trim() || 'Livre / Revisão',
+    b3: b3Val,
     qSubj: document.getElementById('epQSubj').value.trim() || 'Geral',
     date: document.getElementById('epDate').value || null,
     done: isDone,
     b1Done: isDone,
     b2Done: isDone,
+    b3Done: isDone,
     b1DoneAt: isDone ? todayISO : null,
-    b2DoneAt: isDone ? todayISO : null
+    b2DoneAt: isDone ? todayISO : null,
+    b3DoneAt: isDone ? todayISO : null
   });
   closeModal();
   showToast(`Dia ${dayNum} atualizado!`);
@@ -5764,6 +5834,7 @@ function openMovePlanBlockModal(fromDayNum, defaultSlot) {
       <select class="select-box" id="mvSrcSlot" style="margin-top:4px;">
         <option value="b1" ${slot==='b1'?'selected':''}>Bloco 1 · ${src.b1}</option>
         <option value="b2" ${slot==='b2'?'selected':''}>Bloco 2 · ${src.b2}</option>
+        ${src.b3 ? `<option value="b3" ${slot==='b3'?'selected':''}>Bloco 3 · ${src.b3}</option>` : ''}
       </select>
     </div>
     <div class="grid-2" style="gap:8px;margin-bottom:10px;">
@@ -5776,8 +5847,9 @@ function openMovePlanBlockModal(fromDayNum, defaultSlot) {
       <div>
         <label style="font-size:12px;font-weight:600;">Bloco no destino</label>
         <select class="select-box" id="mvTargetSlot" style="margin-top:4px;">
-          <option value="b1">Bloco 1 do destino</option>
-          <option value="b2">Bloco 2 do destino</option>
+          <option value="b1" ${slot==='b1'?'selected':''}>Bloco 1 do destino</option>
+          <option value="b2" ${slot==='b2'?'selected':''}>Bloco 2 do destino</option>
+          <option value="b3" ${slot==='b3'?'selected':''}>Bloco 3 do destino</option>
         </select>
       </div>
     </div>
@@ -5894,17 +5966,44 @@ function renderPlan(){
   const box=document.getElementById('planContent');
   const days = getPlanDays();
   const activeDayNum = getTodayPlanItems(state.activeExam === 'CETESB').activeDayNum;
+  const renderBlockRow = (c, slot, label, defSubj, defMin) => {
+    const text = String(c[slot] || '').trim();
+    if (!text) return '';
+    const isDone = Boolean(c[slot + 'Done']);
+    const subj = inferBlockSubj(text, defSubj);
+    const min = Number(c[slot + 'Min']) || defMin;
+    const vid = getVideoInfoForBlock(subj, text, c.week, c['v' + slot[1]], c['p' + slot[1]]);
+    const safeText = text.replace(/'/g, '');
+    const lawBtn = (slot === 'b3' && c.lawRef)
+      ? `<button class="btn btn-outline btn-sm" onclick="goView('questoes');setQSubtab('leiseca');" title="Ler legislação completa no app">📜 Lei</button>`
+      : '';
+    return `<div class="task-item" style="background:var(--surface-2);margin-bottom:8px;flex-wrap:wrap;">
+      <button class="task-check ${isDone?'done':''}" onclick="togglePlanBlockDone(${c.dayNum},'${slot}')">${isDone?'<i data-lucide="check" style="width:13px;height:13px;"></i>':''}</button>
+      <div style="flex:1;min-width:200px;">
+        <div class="task-title ${isDone?'done':''}">${label} · ${escHtml(text)}</div>
+        <div class="task-meta">${min} min · Prof. ${escHtml(vid.prof)} · Dia ${c.dayNum}${c.wd ? ' (' + c.wd + ')' : ''}${c.date ? ' · ' + fmtDateBR(c.date) : ''}${c.isOverdue && !isDone ? ' · <strong style="color:var(--danger);">Atrasado (no Plano de hoje)</strong>' : ''}</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <a class="btn btn-primary btn-sm" href="${vid.url}" target="_blank" rel="noopener" title="Abrir aulas com ${escHtml(vid.prof)} no YouTube" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;"><i data-lucide="play-circle" style="width:13px;height:13px;"></i>Vídeo</a>
+        ${lawBtn}
+        <button class="btn btn-outline btn-sm" onclick="openMovePlanBlockModal(${c.dayNum},'${slot}')">⇄ Mudar dia</button>
+        <button class="btn btn-soft btn-sm" onclick="startActivityTimer('${escHtml(subj)}','${safeText}',${min})">▶ Iniciar</button>
+      </div>
+    </div>`;
+  };
+
   if(planMode==='diaria'){
     const c = days.find(d=>d.dayNum===selectedPlanDay) || days.find(d=>d.dayNum===activeDayNum) || days[0];
     const extraTasks = getTasksForPlanDay(c.dayNum, activeDayNum);
     const todayISO = getTodayISO();
+    const wkLabel = c.week ? `Semana ${c.week}/16${c.weekTitle ? ' · ' + c.weekTitle : ''}${c.wd ? ' · ' + c.wd : ''}` : `Dia ${c.dayNum}`;
     box.innerHTML=`
       <div class="card">
         <div class="card-header" style="flex-wrap:wrap;gap:10px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-outline btn-sm" ${c.dayNum<=1?'disabled':''} onclick="selectedPlanDay=Math.max(1,${c.dayNum}-1);renderPlan();">← Anterior</button>
             <select class="select-box" style="width:auto;font-weight:700;" onchange="selectedPlanDay=Number(this.value);renderPlan();">
-              ${days.map(d=>`<option value="${d.dayNum}" ${d.dayNum===c.dayNum?'selected':''}>Dia ${d.dayNum} de ${days.length} · ${d.done?'✓ Concluído':'Pendente'}</option>`).join('')}
+              ${days.map(d=>`<option value="${d.dayNum}" ${d.dayNum===c.dayNum?'selected':''}>Dia ${d.dayNum} de ${days.length}${d.week ? ` (Sem ${d.week} · ${d.wd||''})` : ''} · ${d.done?'✓ Concluído':'Pendente'}</option>`).join('')}
             </select>
             <button class="btn btn-outline btn-sm" ${c.dayNum>=days.length?'disabled':''} onclick="selectedPlanDay=Math.min(${days.length},${c.dayNum}+1);renderPlan();">Próximo →</button>
           </div>
@@ -5914,25 +6013,17 @@ function renderPlan(){
             <button class="btn ${c.done?'btn-soft':'btn-primary'} btn-sm" onclick="togglePlanDayDone(${c.dayNum})">${c.done?'✓ Concluído (Reabrir)':'Marcar dia concluído'}</button>
           </div>
         </div>
-        <div class="task-item" style="background:var(--surface-2);margin-bottom:8px;flex-wrap:wrap;">
-          <button class="task-check ${c.b1Done?'done':''}" onclick="togglePlanBlockDone(${c.dayNum},'b1')">${c.b1Done?'<i data-lucide="check" style="width:13px;height:13px;"></i>':''}</button>
-          <div style="flex:1;min-width:200px;"><div class="task-title ${c.b1Done?'done':''}">Bloco 1 · ${c.b1}</div><div class="task-meta">Dia ${c.dayNum} · ${c.date?fmtDateBR(c.date):'Data flexível'}${c.isOverdue && !c.b1Done ? ' · <strong style="color:var(--danger);">Atrasado (no Plano de hoje)</strong>' : ''}</div></div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" onclick="openMovePlanBlockModal(${c.dayNum},'b1')">⇄ Mudar dia</button>
-            <button class="btn btn-soft btn-sm" onclick="startActivityTimer('${inferBlockSubj(c.b1, c.qSubj)}','${String(c.b1).replace(/'/g,'')}',90)">▶ Iniciar</button>
-          </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding:8px 12px;border-radius:10px;background:var(--tint-1);font-size:12.5px;">
+          <strong>${escHtml(wkLabel)}</strong>
+          <span style="color:var(--text-muted);">Rotina de 2h: 45 min Português + 45 min Matemática + 30 min Complementar</span>
         </div>
-        <div class="task-item" style="background:var(--surface-2);margin-bottom:8px;flex-wrap:wrap;">
-          <button class="task-check ${c.b2Done?'done':''}" onclick="togglePlanBlockDone(${c.dayNum},'b2')">${c.b2Done?'<i data-lucide="check" style="width:13px;height:13px;"></i>':''}</button>
-          <div style="flex:1;min-width:200px;"><div class="task-title ${c.b2Done?'done':''}">Bloco 2 · ${c.b2}</div><div class="task-meta">Dia ${c.dayNum} · ${c.date?fmtDateBR(c.date):'Data flexível'}${c.isOverdue && !c.b2Done ? ' · <strong style="color:var(--danger);">Atrasado (no Plano de hoje)</strong>' : ''}</div></div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" onclick="openMovePlanBlockModal(${c.dayNum},'b2')">⇄ Mudar dia</button>
-            <button class="btn btn-soft btn-sm" onclick="startActivityTimer('${inferBlockSubj(c.b2, c.qSubj)}','${String(c.b2).replace(/'/g,'')}',90)">▶ Iniciar</button>
-          </div>
-        </div>
+        ${renderBlockRow(c, 'b1', 'Bloco 1', 'Português', 45)}
+        ${renderBlockRow(c, 'b2', 'Bloco 2', 'Matemática', 45)}
+        ${renderBlockRow(c, 'b3', 'Bloco 3', c.qSubj || 'Informática', 30)}
         ${extraTasks.map(({ t, idx }) => {
           const isOv = Boolean(!t.done && ((t.date && t.date < todayISO) || (t.dayNum && Number(t.dayNum) < activeDayNum)));
           const safeTop = String(t.topic || '').replace(/'/g, '');
+          const vid = getVideoInfoForBlock(t.subj, t.topic, c.week || 1);
           return `<div class="task-item" style="background:var(--surface-2);margin-bottom:8px;flex-wrap:wrap;${isOv ? 'border-left:3px solid var(--danger);padding-left:10px;' : ''}">
             <button class="task-check ${t.done?'done':''}" onclick="toggleTask(${idx})">${t.done?'<i data-lucide="check" style="width:13px;height:13px;"></i>':''}</button>
             <div style="flex:1;min-width:200px;">
@@ -5940,34 +6031,55 @@ function renderPlan(){
               <div class="task-meta">${t.min || 60} min · Adicionada ao plano${t.isReview ? ' · Revisão' : ''}${isOv ? ' · <strong style="color:var(--danger);">Atrasada (no Plano de hoje)</strong>' : ''}</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <a class="btn btn-primary btn-sm" href="${vid.url}" target="_blank" rel="noopener" title="Abrir aulas com ${escHtml(vid.prof)} no YouTube" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;"><i data-lucide="play-circle" style="width:13px;height:13px;"></i>Vídeo</a>
               <button class="btn btn-outline btn-sm" onclick="openEditTodayTaskModal(${idx})">✎ Editar / Mover</button>
               <button class="btn btn-soft btn-sm" onclick="startActivityTimer('${escHtml(t.subj)}','${safeTop}',${t.min||60})">▶ Iniciar</button>
             </div>
           </div>`;
         }).join('')}
         <div class="task-item" style="background:var(--surface-2);flex-wrap:wrap;">
-          <div style="flex:1;min-width:200px;"><div class="task-title">Questões do dia · ${c.qSubj || 'Geral'}</div><div class="task-meta">${c.qF?`Realizadas: ${c.qA}/${c.qF} (${Math.round(c.qA/c.qF*100)}%)`:'Prática de fixação'}</div></div>
+          <div style="flex:1;min-width:200px;"><div class="task-title">Questões do dia · ${c.qSubj || 'Geral'}</div><div class="task-meta">${c.qF?`Realizadas: ${c.qA}/${c.qF} (${Math.round(c.qA/c.qF*100)}%)`:'Prática de fixação (15 min dentro de cada bloco)'}</div></div>
           <button class="btn btn-outline btn-sm" onclick="goView('questoes')">Abrir Questões →</button>
         </div>
       </div>`;
   } else {
-    const its = planMode==='semanal' ? days.slice(14,21) : days;
+    const curDayObj = days.find(d => d.dayNum === selectedPlanDay) || days.find(d => d.dayNum === activeDayNum) || days[0];
+    const curW = (curDayObj && curDayObj.week) || Math.ceil((selectedPlanDay || 1) / 6);
+    const its = planMode === 'semanal' ? days.filter(d => (d.week || Math.ceil(d.dayNum / 6)) === curW) : days;
+    const cellWithVideo = (d, slot, defSubj) => {
+      const txt = String(d[slot] || '').trim();
+      if (!txt) return '—';
+      const subj = inferBlockSubj(txt, defSubj);
+      const vid = getVideoInfoForBlock(subj, txt, d.week, d['v' + slot[1]], d['p' + slot[1]]);
+      const clean = txt.replace(/^(Português|Matemática):\s*/i, '');
+      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>${escHtml(clean)}</span><a href="${vid.url}" target="_blank" rel="noopener" title="Vídeo: ${escHtml(vid.prof)}" style="color:var(--primary);text-decoration:none;font-size:11px;font-weight:700;white-space:nowrap;">▶ Vídeo</a></div>`;
+    };
+    const wkNav = planMode === 'semanal'
+      ? `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="btn btn-outline btn-sm" ${curW <= 1 ? 'disabled' : ''} onclick="selectedPlanDay=${Math.max(1, (curW - 2) * 6 + 1)};renderPlan();">← Semana anterior</button>
+            <strong>Semana ${curW}/16${its[0] && its[0].weekTitle ? ' · ' + escHtml(its[0].weekTitle) : ''}</strong>
+            <button class="btn btn-outline btn-sm" ${curW >= 16 ? 'disabled' : ''} onclick="selectedPlanDay=${Math.min(days.length, curW * 6 + 1)};renderPlan();">Próxima semana →</button>
+          </div>
+          <span style="font-size:12px;color:var(--text-muted);">Seg–Sáb · 2h/dia · Domingo livre</span>
+        </div>`
+      : '';
     box.innerHTML=`
       <div class="card">
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Clique no status para concluir/reabrir ou use <strong>Editar</strong> / <strong>⇄ Mover</strong> para trocar matérias de dia.</div>
+        ${wkNav}
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Clique no dia para abrir a visão diária, em <strong>▶ Vídeo</strong> para assistir à aula do professor, ou no status para concluir/reabrir.</div>
         <div style="overflow-x:auto;">
           <table class="data-table">
-            <thead><tr><th>Dia</th><th>Bloco 1</th><th>Bloco 2</th><th>Questões</th><th>Data</th><th>Status</th><th>Ações</th></tr></thead>
+            <thead><tr><th>Dia</th><th>Português (45m)</th><th>Matemática (45m)</th><th>Complementar (30m)</th><th>Status</th><th>Ações</th></tr></thead>
             <tbody>
               ${its.map(d=>{
                 const extCnt = getTasksForPlanDay(d.dayNum, activeDayNum).length;
                 return `
                 <tr>
-                  <td><strong style="cursor:pointer;color:var(--primary);" onclick="selectedPlanDay=${d.dayNum};planMode='diaria';renderPlan();">Dia ${d.dayNum}</strong>${extCnt ? ` <span class="badge primary" style="font-size:10px;padding:1px 6px;">+${extCnt}</span>` : ''}</td>
-                  <td>${d.b1}</td>
-                  <td>${d.b2}</td>
-                  <td class="tabular">${d.qF?`${d.qA}/${d.qF}`:(d.qSubj||'—')}</td>
-                  <td class="tabular">${fmtDateBR(d.date)}</td>
+                  <td style="white-space:nowrap;"><strong style="cursor:pointer;color:var(--primary);" onclick="selectedPlanDay=${d.dayNum};planMode='diaria';renderPlan();">Dia ${d.dayNum}${d.wd ? ' · ' + d.wd : ''}</strong>${d.week ? `<div style="font-size:10.5px;color:var(--text-muted);">Sem. ${d.week}</div>` : ''}${extCnt ? ` <span class="badge primary" style="font-size:10px;padding:1px 6px;">+${extCnt}</span>` : ''}</td>
+                  <td>${cellWithVideo(d, 'b1', 'Português')}</td>
+                  <td>${cellWithVideo(d, 'b2', 'Matemática')}</td>
+                  <td>${cellWithVideo(d, 'b3', d.qSubj || 'Informática')}</td>
                   <td><button class="badge ${d.done?'success':(d.isOverdue?'danger':'warn')}" style="border:none;cursor:pointer;" title="Clique para alternar" onclick="togglePlanDayDone(${d.dayNum})">${d.done?'Concluído':(d.isOverdue?'Atrasado':'Pendente')}</button></td>
                   <td style="white-space:nowrap;">
                     <button class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px;" onclick="openEditPlanDayModal(${d.dayNum})">Editar</button>
