@@ -1,0 +1,465 @@
+import { DEFAULT_SETTINGS, STUDYERA_URL } from "../config.js";
+
+const urlParams = new URLSearchParams(location.search);
+const uiMode = urlParams.get("mode") || "popup"; // "popup" | "sidepanel" | "popout"
+
+if (uiMode === "sidepanel" || uiMode === "popout") {
+  document.body.classList.add("mode-wide");
+}
+
+const els = {
+  openStudyEra: document.getElementById("openStudyEra"),
+  modeSubtitle: document.getElementById("modeSubtitle"),
+  modeBar: document.getElementById("modeBar"),
+  btnSidePanel: document.getElementById("btnSidePanel"),
+  btnPopout: document.getElementById("btnPopout"),
+  statusDot: document.getElementById("statusDot"),
+  statusTitle: document.getElementById("statusTitle"),
+  recPill: document.getElementById("recPill"),
+  statusDesc: document.getElementById("statusDesc"),
+  toggleEnabled: document.getElementById("toggleEnabled"),
+  liveCard: document.getElementById("liveCard"),
+  liveBody: document.getElementById("liveBody"),
+  pageMap: document.getElementById("pageMap"),
+  indexSummary: document.getElementById("indexSummary"),
+  btnSyncIndex: document.getElementById("btnSyncIndex"),
+  statTotal: document.getElementById("statTotal"),
+  statOk: document.getElementById("statOk"),
+  statErr: document.getElementById("statErr"),
+  cfgSubj: document.getElementById("cfgSubj"),
+  cfgCargo: document.getElementById("cfgCargo"),
+  btnDoubt: document.getElementById("btnDoubt"),
+  btnCaptureNow: document.getElementById("btnCaptureNow"),
+  btnSaveOnly: document.getElementById("btnSaveOnly"),
+  btnFlushQueue: document.getElementById("btnFlushQueue"),
+  toast: document.getElementById("toast"),
+  historyList: document.getElementById("historyList"),
+  btnClearHist: document.getElementById("btnClearHist"),
+  btnDiagnostic: document.getElementById("btnDiagnostic"),
+  btnExport: document.getElementById("btnExport")
+};
+
+if (uiMode === "sidepanel") {
+  els.modeSubtitle.textContent = "Painel lateral · sempre visível";
+  els.btnSidePanel.classList.add("hidden");
+  els.btnPopout.textContent = "⧉ Soltar em janela (Popout)";
+} else if (uiMode === "popout") {
+  els.modeSubtitle.textContent = "Janela Popout · arraste para onde quiser";
+  els.modeBar.classList.add("hidden");
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  els.toast.textContent = msg;
+  els.toast.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => els.toast.classList.add("hidden"), 3200);
+}
+
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function formatDateBR(iso) {
+  if (!iso || typeof iso !== "string") return "";
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return iso;
+  return `${m[3]}/${m[2]}/${m[1]}`;
+}
+
+function escHtml(s) {
+  return String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function platformLabel(p) {
+  if (p === "gran") return "Gran";
+  if (p === "tec") return "Tec";
+  return "Trilha da Posse";
+}
+
+async function getTargetStudyTab(currentView) {
+  // 1) Se já sabemos qual aba está exibindo uma questão agora, tenta ela primeiro
+  if (currentView && currentView.tabId != null) {
+    try {
+      const t = await chrome.tabs.get(currentView.tabId);
+      if (t && t.url && (t.url.includes("grancursosonline.com.br") || t.url.includes("tecconcursos.com.br"))) {
+        return t;
+      }
+    } catch (_) {}
+  }
+
+  // 2) No popup ou sidepanel, tenta a aba ativa da janela atual
+  if (uiMode !== "popout") {
+    const [active] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (active && active.url && (active.url.includes("grancursosonline.com.br") || active.url.includes("tecconcursos.com.br"))) {
+      return active;
+    }
+  }
+
+  // 3) Fallback (especialmente útil no Popout solto): busca qualquer aba ativa do Gran/Tec em outras janelas
+  const allTabs = await chrome.tabs.query({});
+  const studyTabs = allTabs.filter(
+    (t) => t.url && (t.url.includes("grancursosonline.com.br") || t.url.includes("tecconcursos.com.br"))
+  );
+  if (!studyTabs.length) return null;
+  return studyTabs.find((t) => t.active) || studyTabs[0];
+}
+
+function renderPageMap(pageSummary) {
+  if (!pageSummary || !Array.isArray(pageSummary.items) || !pageSummary.items.length) {
+    els.pageMap.classList.add("hidden");
+    els.pageMap.innerHTML = "";
+    return;
+  }
+
+  const items = pageSummary.items;
+  const activeNum = Number(pageSummary.activeNum) || 0;
+
+  const chipsHtml = items
+    .map((it) => {
+      const sym = it.status === "ok" ? "✓" : it.status === "err" ? "✕" : it.status === "doubt" ? "★" : "";
+      const activeCls = it.num === activeNum ? " active" : "";
+      const idHint = it.sourceId && !it.sourceId.startsWith("h_") ? ` · Q${it.sourceId}` : "";
+      const statusLabel =
+        it.status === "ok"
+          ? "Já feita (Acertou)"
+          : it.status === "err"
+            ? "Já feita (Errou)"
+            : it.status === "doubt"
+              ? "Já feita (Dúvida)"
+              : "Não feita";
+      const dateHint = it.lastDate ? ` em ${formatDateBR(it.lastDate)}` : "";
+      return `<span class="q-chip ${it.status}${activeCls}" title="Questão #${it.num}${idHint}: ${statusLabel}${dateHint}">#${it.num}${sym ? ` ${sym}` : ""}</span>`;
+    })
+    .join("");
+
+  els.pageMap.innerHTML = `
+    <div class="page-map-head">
+      <span>Mapa desta página (${pageSummary.total})</span>
+      <span class="page-map-counts">${pageSummary.newCount} nova(s) · ${pageSummary.doneCount} feita(s)</span>
+    </div>
+    <div class="page-map-chips">${chipsHtml}</div>
+  `;
+  els.pageMap.classList.remove("hidden");
+}
+
+function renderLiveCard(enabled, currentView, solvedIndexMeta) {
+  if (!enabled) {
+    els.liveCard.classList.add("hidden");
+    return;
+  }
+
+  els.liveCard.classList.remove("hidden", "state-ok", "state-err", "state-doubt", "state-new");
+
+  const idxCount = Number(solvedIndexMeta && solvedIndexMeta.count) || 0;
+  const syncErr = solvedIndexMeta && solvedIndexMeta.syncError;
+  els.indexSummary.textContent = syncErr
+    ? `Índice local: ${idxCount} (erro nuvem)`
+    : `Índice sincronizado: ${idxCount} questão(ões)`;
+
+  if (!currentView || (!currentView.sourceId && !currentView.stemHash)) {
+    els.liveCard.classList.add("state-new");
+    els.liveBody.classList.add("hidden");
+    els.liveBody.innerHTML = "";
+    renderPageMap(null);
+    return;
+  }
+
+  renderPageMap(currentView.pageSummary || null);
+
+  if (currentView.justAnswered) {
+    const ok = Boolean(currentView.lastAnsweredCorrect) && !Boolean(currentView.lastAnsweredDoubt);
+    const doubt = Boolean(currentView.lastAnsweredDoubt);
+    const cls = doubt ? "doubt" : ok ? "ok" : "err";
+    const statusTxt = doubt
+      ? "★ Respondida agora (Dúvida / Chute)"
+      : ok
+        ? "✓ Respondida agora — Você acertou!"
+        : "✕ Respondida agora — Enviada ao Caderno de Erros";
+    els.liveCard.classList.add(`state-${cls}`);
+    els.liveBody.innerHTML = `<div class="live-alert-title ${cls}">${statusTxt}</div>`;
+    els.liveBody.classList.remove("hidden");
+    return;
+  }
+
+  if (currentView.match) {
+    const m = currentView.match;
+    const isOk = Boolean(m.lastCorrect) && !Boolean(m.lastDoubt);
+    const isDoubt = Boolean(m.lastDoubt);
+    const cls = isDoubt ? "doubt" : isOk ? "ok" : "err";
+    const resultPill = isDoubt
+      ? "★ ACERTOU COM DÚVIDA"
+      : isOk
+        ? "✓ VOCÊ ACERTOU"
+        : "✕ VOCÊ ERROU";
+    const dateStr = formatDateBR(m.lastDate);
+    const countStr = Number(m.count) > 1 ? `${m.count}x` : "1x";
+    const originPlat = platformLabel(m.platform);
+    const numTag = currentView.pageNum ? ` (#${currentView.pageNum})` : "";
+
+    els.liveCard.classList.add(`state-${cls}`);
+    els.liveBody.innerHTML = `
+      <div class="live-alert-title ${cls}">⚠️ QUESTÃO JÁ REALIZADA${escHtml(numTag)}</div>
+      <div class="live-result-pill ${cls}">${resultPill}</div>
+      <div class="live-detail">
+        Última vez${dateStr ? ` em <strong>${escHtml(dateStr)}</strong>` : ""} · ${countStr} · via ${escHtml(originPlat)}
+      </div>
+    `;
+    els.liveBody.classList.remove("hidden");
+    return;
+  }
+
+  // Questão inédita: não exibe aviso extra para não poluir (o chip azul no mapa já mostra!)
+  els.liveCard.classList.add("state-new");
+  els.liveBody.classList.add("hidden");
+  els.liveBody.innerHTML = "";
+}
+
+async function loadState() {
+  const res = await chrome.storage.local.get([
+    "settings",
+    "history",
+    "pendingQueue",
+    "lastFullCapture",
+    "dailyStats",
+    "currentView",
+    "solvedIndexMeta"
+  ]);
+  const settings = Object.assign({}, DEFAULT_SETTINGS, res.settings || {});
+  const history = Array.isArray(res.history) ? res.history : [];
+  const pendingQueue = Array.isArray(res.pendingQueue) ? res.pendingQueue : [];
+  const lastFullCapture = res.lastFullCapture || null;
+  const dailyStats = res.dailyStats || null;
+  const currentView = res.currentView || null;
+  const solvedIndexMeta = res.solvedIndexMeta || { count: 0, lastSyncTs: 0, syncError: "" };
+
+  els.toggleEnabled.checked = Boolean(settings.enabled);
+  els.statusDot.classList.toggle("on", Boolean(settings.enabled));
+  els.recPill.classList.toggle("hidden", !settings.enabled);
+  els.statusTitle.textContent = settings.enabled ? "Captura ativa" : "Pausada";
+  els.statusDesc.textContent = settings.enabled
+    ? "Gravando questões e avisando repetidas no Gran/Tec."
+    : "Ligue quando for resolver questões no Gran ou Tec.";
+
+  renderLiveCard(Boolean(settings.enabled), currentView, solvedIndexMeta);
+
+  els.cfgSubj.value = settings.subjOverride || "";
+  els.cfgCargo.value = settings.cargoOverride || "";
+
+  const today = todayISO();
+  if (dailyStats && dailyStats.date === today) {
+    els.statTotal.textContent = String(Number(dailyStats.total) || 0);
+    els.statOk.textContent = String(Number(dailyStats.ok) || 0);
+    els.statErr.textContent = String(Number(dailyStats.err) || 0);
+  } else {
+    const todayItems = history.filter((h) => h.date === today && !h.savedOnly);
+    const okCount = todayItems.filter((h) => h.correct && !h.doubt).length;
+    const errCount = todayItems.filter((h) => !h.correct || h.doubt).length;
+    els.statTotal.textContent = String(todayItems.length);
+    els.statOk.textContent = String(okCount);
+    els.statErr.textContent = String(errCount);
+  }
+
+  const canMarkDoubt = Boolean(lastFullCapture && !lastFullCapture.savedOnly && lastFullCapture.correct && !lastFullCapture.doubt);
+  els.btnDoubt.disabled = !canMarkDoubt;
+
+  if (pendingQueue.length > 0) {
+    els.btnFlushQueue.classList.remove("hidden");
+    els.btnFlushQueue.textContent = `Reenviar fila (${pendingQueue.length})`;
+  } else {
+    els.btnFlushQueue.classList.add("hidden");
+  }
+
+  if (!history.length) {
+    els.historyList.innerHTML = '<div class="empty">Nenhuma questão capturada ainda.</div>';
+  } else {
+    els.historyList.innerHTML = history
+      .slice(0, 15)
+      .map((h) => {
+        const badgeCls = h.savedOnly ? "doubt" : h.doubt ? "doubt" : h.correct ? "ok" : "err";
+        const badgeTxt = h.savedOnly ? "Banco" : h.doubt ? "Dúvida" : h.correct ? "Acerto" : "Erro";
+        const plat = h.platform === "gran" ? "Gran" : h.platform === "tec" ? "Tec" : "Ext";
+        const time = h.ts ? new Date(h.ts).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
+        const sub = [plat, h.rawTopic || h.banca || h.sourceId, time].filter(Boolean).join(" · ");
+        const sync = h.synced ? '<span class="sync-tag">✓ nuvem</span>' : '<span class="sync-tag pending">⏳ fila</span>';
+        return `<div class="item">
+          <div class="item-main">
+            <div class="item-top"><span class="badge ${badgeCls}">${badgeTxt}</span><strong>${escHtml(h.rawSubj)}</strong></div>
+            <div class="item-sub">${escHtml(sub)}</div>
+          </div>
+          ${sync}
+        </div>`;
+      })
+      .join("");
+  }
+}
+
+async function saveSettingsPatch(patch) {
+  const res = await chrome.storage.local.get(["settings"]);
+  const next = Object.assign({}, DEFAULT_SETTINGS, res.settings || {}, patch);
+  await chrome.storage.local.set({ settings: next });
+  await loadState();
+}
+
+async function pingActiveStudyTab() {
+  try {
+    const res = await chrome.storage.local.get(["currentView"]);
+    const tab = await getTargetStudyTab(res.currentView);
+    if (tab && tab.id != null) {
+      await chrome.tabs.sendMessage(tab.id, { type: "PING_CURRENT_VIEW" });
+    }
+  } catch (_) {}
+}
+
+els.openStudyEra.addEventListener("click", (e) => {
+  e.preventDefault();
+  chrome.tabs.create({ url: STUDYERA_URL });
+});
+
+els.btnSidePanel.addEventListener("click", async () => {
+  try {
+    const win = await chrome.windows.getCurrent();
+    if (chrome.sidePanel && chrome.sidePanel.open && win && win.id != null) {
+      await chrome.sidePanel.open({ windowId: win.id });
+      if (uiMode === "popup") window.close();
+    } else {
+      showToast("Atualize o Chrome para usar o Painel Lateral.");
+    }
+  } catch (err) {
+    showToast("Não foi possível abrir o Painel Lateral.");
+  }
+});
+
+els.btnPopout.addEventListener("click", async () => {
+  const res = await chrome.runtime.sendMessage({ type: "OPEN_POPOUT" });
+  if (res && res.ok) {
+    if (uiMode === "popup") window.close();
+  } else {
+    showToast("Não foi possível abrir a janela Popout.");
+  }
+});
+
+els.btnSyncIndex.addEventListener("click", async () => {
+  els.btnSyncIndex.disabled = true;
+  els.btnSyncIndex.textContent = "Sincronizando…";
+  try {
+    const res = await chrome.runtime.sendMessage({ type: "SYNC_SOLVED_INDEX", force: true });
+    if (res && res.ok) {
+      showToast(`Índice atualizado: ${res.count} questão(ões) do Trilha da Posse!`);
+      await pingActiveStudyTab();
+    } else {
+      showToast((res && res.error) || "Erro ao sincronizar índice.");
+    }
+  } finally {
+    els.btnSyncIndex.disabled = false;
+    els.btnSyncIndex.textContent = "↻ Sincronizar";
+    await loadState();
+  }
+});
+
+els.toggleEnabled.addEventListener("change", async () => {
+  const checked = els.toggleEnabled.checked;
+  await saveSettingsPatch({ enabled: checked });
+  if (checked) {
+    setTimeout(pingActiveStudyTab, 350);
+  }
+});
+
+els.cfgSubj.addEventListener("change", () => saveSettingsPatch({ subjOverride: els.cfgSubj.value }));
+els.cfgCargo.addEventListener("change", () => saveSettingsPatch({ cargoOverride: els.cfgCargo.value }));
+
+els.btnDoubt.addEventListener("click", async () => {
+  els.btnDoubt.disabled = true;
+  const res = await chrome.runtime.sendMessage({ type: "MARK_LAST_DOUBT" });
+  if (res && res.ok) {
+    showToast("Enviada completa para o Caderno de Erros!");
+  } else {
+    showToast((res && res.error) || "Não foi possível marcar.");
+  }
+  await loadState();
+});
+
+els.btnCaptureNow.addEventListener("click", async () => {
+  const store = await chrome.storage.local.get(["currentView"]);
+  const tab = await getTargetStudyTab(store.currentView);
+  if (!tab || !tab.id) {
+    return showToast("Abra uma questão no Gran Questões ou Tec Concursos.");
+  }
+  try {
+    const res = await chrome.tabs.sendMessage(tab.id, { type: "MANUAL_CAPTURE" });
+    if (res && res.ok) {
+      showToast(res.data.correct ? "Acerto registrado no Trilha da Posse!" : "Erro enviado ao Caderno de Erros!");
+      setTimeout(loadState, 350);
+    } else {
+      showToast((res && res.error) || "Questão ainda não respondida nesta tela.");
+    }
+  } catch (_) {
+    showToast("Recarregue a aba do Gran/Tec após atualizar a extensão.");
+  }
+});
+
+els.btnSaveOnly.addEventListener("click", async () => {
+  const store = await chrome.storage.local.get(["currentView"]);
+  const tab = await getTargetStudyTab(store.currentView);
+  if (!tab || !tab.id) {
+    return showToast("Abra uma questão no Gran Questões ou Tec Concursos.");
+  }
+  try {
+    const res = await chrome.tabs.sendMessage(tab.id, { type: "SAVE_UNANSWERED" });
+    if (res && res.ok) {
+      showToast("Salva no Banco de Questões (sem contar na Nota Prevista)!");
+      setTimeout(loadState, 350);
+    } else {
+      showToast((res && res.error) || "Não foi possível ler a questão.");
+    }
+  } catch (_) {
+    showToast("Recarregue a aba do Gran/Tec após atualizar a extensão.");
+  }
+});
+
+els.btnFlushQueue.addEventListener("click", async () => {
+  const res = await chrome.runtime.sendMessage({ type: "FLUSH_QUEUE" });
+  if (res && res.ok) {
+    showToast(`Sincronizadas: ${res.sent} · Pendentes: ${res.remaining}`);
+    await loadState();
+  }
+});
+
+els.btnClearHist.addEventListener("click", async () => {
+  await chrome.runtime.sendMessage({ type: "CLEAR_HISTORY" });
+  showToast("Lista local limpa (seus dados no Trilha da Posse continuam salvos).");
+  await loadState();
+});
+
+els.btnDiagnostic.addEventListener("click", async () => {
+  const store = await chrome.storage.local.get(["currentView"]);
+  const tab = await getTargetStudyTab(store.currentView);
+  if (!tab || !tab.id) return showToast("Abra uma aba do Gran ou Tec.");
+  try {
+    const res = await chrome.tabs.sendMessage(tab.id, { type: "GET_DIAGNOSTIC" });
+    if (res && res.ok && res.snapshot) {
+      await navigator.clipboard.writeText(res.snapshot);
+      showToast("Diagnóstico estrutural copiado! Pode colar no chat se precisar ajustar seletores.");
+    } else {
+      showToast("Não foi possível ler esta aba.");
+    }
+  } catch (_) {
+    showToast("Abra uma página do Gran Questões ou Tec Concursos (e recarregue a aba).");
+  }
+});
+
+els.btnExport.addEventListener("click", async () => {
+  const res = await chrome.storage.local.get(["history", "pendingQueue", "solvedIndexMeta"]);
+  const text = JSON.stringify({ exportedAt: new Date().toISOString(), ...res }, null, 2);
+  await navigator.clipboard.writeText(text);
+  showToast("JSON copiado para a área de transferência!");
+});
+
+chrome.storage.onChanged.addListener((_changes, area) => {
+  if (area === "local") loadState();
+});
+
+loadState().then(() => {
+  pingActiveStudyTab();
+});
