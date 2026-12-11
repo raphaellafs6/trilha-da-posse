@@ -6,6 +6,7 @@ export const FIREBASE_CONFIG = {
 export const FIRESTORE_COLLECTION = "studyera_users";
 export const PRIMARY_INBOX_DOC = "gislene_questions_inbox";
 export const FALLBACK_INBOX_DOC = "gislene_inbox";
+export const MAIN_STATE_DOC = "gislene_main";
 export const STUDYERA_URL = "https://raphaellafs6.github.io/trilha-da-posse/";
 
 export const DEFAULT_SETTINGS = {
