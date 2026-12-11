@@ -787,7 +787,7 @@ textarea { resize: vertical; }
     <button class="nav-item active" data-view="hoje" data-group="hoje"><i data-lucide="home"></i><span class="nav-label">Hoje</span></button>
     <button class="nav-item" data-view="plano" data-group="estudar"><i data-lucide="book-open"></i><span class="nav-label">Estudar</span><span class="nav-pill-count" id="navRevBadge">0</span></button>
     <button class="nav-item" data-view="questoes" data-group="praticar"><i data-lucide="list-checks"></i><span class="nav-label">Praticar</span></button>
-    <button class="nav-item" onclick="openOfficePractice('word')"><i data-lucide="monitor"></i><span class="nav-label">Word &amp; Excel</span></button>
+    <button class="nav-item" data-office="word"><i data-lucide="monitor"></i><span class="nav-label">Word &amp; Excel</span></button>
     <button class="nav-item" data-view="erros" data-group="erros"><i data-lucide="alert-circle"></i><span class="nav-label">Caderno de erros</span></button>
     <button class="nav-item" data-view="desempenho" data-group="evolucao"><i data-lucide="bar-chart-3"></i><span class="nav-label">Evolução</span></button>
 
@@ -3832,9 +3832,8 @@ function renderQSubtab() {
 function openOfficePractice(which) {
   window._officePracticeMode = which === 'excel' ? 'excel' : 'word';
   qSubtab = 'office';
-  goView('questoes');
   document.querySelectorAll('#qSubtabBar .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.qtab === 'office'));
-  renderQSubtab();
+  goView('questoes');
 }
 
 function addQToNotebook(qid, nbId) {
@@ -7145,7 +7144,7 @@ document.addEventListener('keydown', e => {
     else if (e.key==='Enter') tabKey('ok');
   }
 });
-document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.view)));
+document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>{ if (b.dataset.office) openOfficePractice(b.dataset.office); else if (b.dataset.view) goView(b.dataset.view); }));
 document.getElementById('collapseBtn').onclick = () => document.getElementById('sidebar').classList.toggle('collapsed');
 document.getElementById('mobileMenuBtn').onclick = () => document.getElementById('sidebar').classList.toggle('mobile-open');
 
