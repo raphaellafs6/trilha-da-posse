@@ -1631,11 +1631,11 @@ function importExternalTime(entries, source) {
       const deletedAt = Number(state.extImported[extId].at) || 0;
       if (!incomingTs || incomingTs <= deletedAt) { res.skipped++; return; }
       delete state.extImported[extId].deleted;
-      state.customSessions.unshift({ id: sid, date, subj, topic: String(raw.topic || raw.assunto || subj).slice(0, 120), tid: '', min, exam: 'SETEC', n: 0, a: 0, src: 'externo', extId, ts: incomingTs });
+      state.customSessions.unshift({ id: sid, date, subj, topic: String(raw.topic || raw.assunto || subj).slice(0, 120), tid: '', min, exam: 'TAIOBEIRAS', n: 0, a: 0, src: 'externo', extId, ts: incomingTs });
       res.added++;
     }
     else {
-      state.customSessions.unshift({ id: sid, date, subj, topic: String(raw.topic || raw.assunto || subj).slice(0, 120), tid: '', min, exam: 'SETEC', n: 0, a: 0, src: 'externo', extId, ts: Number(raw.ts) > 0 ? Number(raw.ts) : Date.now() });
+      state.customSessions.unshift({ id: sid, date, subj, topic: String(raw.topic || raw.assunto || subj).slice(0, 120), tid: '', min, exam: 'TAIOBEIRAS', n: 0, a: 0, src: 'externo', extId, ts: Number(raw.ts) > 0 ? Number(raw.ts) : Date.now() });
       res.added++;
     }
     state.extImported[extId] = Object.assign({}, state.extImported[extId], { min, at: Date.now() });
@@ -1713,7 +1713,7 @@ function importExternalQuestions(itemsMap) {
 
     const date = /^\d{4}-\d{2}-\d{2}$/.test(String(raw.date || '')) ? String(raw.date) : getTodayISO();
     const ts = Number(raw.ts) > 0 ? Number(raw.ts) : Date.now();
-    const exam = raw.exam === 'CETESB' ? 'CETESB' : 'SETEC';
+    const exam = 'TAIOBEIRAS';
     const plat = raw.platform === 'gran' ? 'Gran Questões' : (raw.platform === 'tec' ? 'Tec Concursos' : 'Extensão');
     const platKey = raw.platform === 'gran' ? 'gran' : (raw.platform === 'tec' ? 'tec' : 'ext');
     const { subj, topic, tid, cargo } = resolveExtQuestionMeta(raw);
@@ -2145,8 +2145,8 @@ function getPlanDays() {
 
 function getTodayPlanItems(isC) {
   const todayISO = getTodayISO();
-  const examKey = isC ? 'CETESB' : 'SETEC';
-  const days = getPlanDays().filter(d => (d.exam || 'SETEC') === examKey);
+  const examKey = 'TAIOBEIRAS';
+  const days = getPlanDays().filter(d => (d.exam || 'TAIOBEIRAS') === examKey);
   const items = [];
   const usedDays = new Set();
 
@@ -3688,7 +3688,7 @@ function renderQSubtab() {
             <div class="card-header" style="margin-bottom:6px;flex-wrap:wrap;gap:5px;">
               <div style="display:flex;gap:4px;flex-wrap:wrap;">${subjsList.map(s=>`<span class="badge primary" style="font-size:10.5px;">${escHtml(s)}</span>`).join('')}</div>
               <div style="display:flex;align-items:center;gap:6px;">
-                <span class="badge neutral">${escHtml(nb.exam || 'SETEC')}</span>
+                <span class="badge neutral">${escHtml(nb.exam || 'TAIOBEIRAS')}</span>
                 <button class="icon-btn" style="width:26px;height:26px;" title="Excluir caderno" onclick="event.stopPropagation();if(confirm('Excluir este caderno?')){state.notebooks.splice(${nbIdx},1);saveState();renderQSubtab();showToast('Caderno excluído.');}"><i data-lucide="trash-2" style="width:13px;height:13px;"></i></button>
               </div>
             </div>
@@ -3912,7 +3912,7 @@ function createCustomNotebook() {
   if (!subjs.length) { showToast('Selecione pelo menos uma matéria.'); return; }
   const qIds = _getNbMatchingQIds();
   const tids = _getNbBuilderSelectedTids();
-  const exam = document.getElementById('nbExam')?.value || 'SETEC';
+  const exam = document.getElementById('nbExam')?.value || 'TAIOBEIRAS';
   const topicsLabel = tids.length ? `${tids.length} assunto(s)` : 'Todos os assuntos';
   state.notebooks.unshift({
     id: 'nb' + Date.now(),
@@ -4152,15 +4152,15 @@ function openNotificationsModal() {
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border);">
       <div style="display:flex;gap:6px;">
-        <a class="btn btn-outline btn-sm" href="https://indepac.selecao.net.br/" target="_blank" rel="noopener">Site INDEPAC ↗</a>
-        <a class="btn btn-outline btn-sm" href="https://cetesb.sp.gov.br/" target="_blank" rel="noopener">Site CETESB ↗</a>
+        <a class="btn btn-outline btn-sm" href="https://www.taiobeiras.mg.gov.br/" target="_blank" rel="noopener">Prefeitura de Taiobeiras ↗</a>
+        <a class="btn btn-outline btn-sm" href="https://cotec.fadenor.com.br/" target="_blank" rel="noopener">Banca COTEC/FADENOR ↗</a>
       </div>
       <button class="btn btn-primary btn-sm" onclick="closeModal();goView('revisoes');">Ver revisões</button>
     </div>`);
 }
 function addExamAlertPrompt() {
   openModal(`<h3 style="font-size:17px;margin-bottom:10px;">Adicionar alerta / data importante</h3>
-    <div class="grid-2" style="gap:8px;margin-bottom:10px;"><select class="select-box" id="alExam"><option>SETEC</option><option>CETESB</option></select><input class="input" type="date" id="alDate" value="2027-01-10" /></div>
+    <div class="grid-2" style="gap:8px;margin-bottom:10px;"><select class="select-box" id="alExam"><option value="TAIOBEIRAS">Taiobeiras (Pré-Edital)</option></select><input class="input" type="date" id="alDate" value="2027-01-10" /></div>
     <input class="input" id="alTitle" placeholder="Ex.: Publicação do local de prova" style="margin-bottom:14px;" />
     <div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn btn-outline" onclick="openNotificationsModal()">Voltar</button><button class="btn btn-primary" onclick="const t=document.getElementById('alTitle').value.trim();if(t){state.examAlerts.unshift({id:'al'+Date.now(),exam:document.getElementById('alExam').value,date:document.getElementById('alDate').value,title:t});saveState();openNotificationsModal();showToast('Alerta salvo!');}">Salvar alerta</button></div>`);
 }
@@ -4590,7 +4590,7 @@ function logBankAnswer(q, ok) {
   const d = getTodayISO(), real = isBankReal(q), since = getNotaCfg().sinceTs || 0, cargo = q.cargo ? normCargo(q.cargo) : topicCargo(q.tid);
   if (q.savedOnly && real) q.countedInNota = true;
   const exam = 'TAIOBEIRAS';
-  let e = state.qLog.find(x => x.src === 'banco' && x.d === d && x.subj === q.subj && x.real === real && (x.cargo || 'ambos') === cargo && (x.exam || 'SETEC') === exam && entryTs(x) >= since);
+  let e = state.qLog.find(x => x.src === 'banco' && x.d === d && x.subj === q.subj && x.real === real && (x.cargo || 'ambos') === cargo && (x.exam || 'TAIOBEIRAS') === exam && entryTs(x) >= since);
   if (!e) { e = { id: 'qb_' + Date.now(), d, ts: Date.now(), subj: q.subj, tid: '', cargo, n: 0, a: 0, real, src: 'banco', exam }; state.qLog.push(e); }
   e.n++; if (ok) e.a++;
 }
@@ -4648,7 +4648,7 @@ function renderNotaCfg() {
   const total = NOTA_GROUPS.reduce((x, g) => x + (Number(c.w[g]) || 0), 0);
   const sinceTxt = new Date(c.sinceTs || NOTA_START_TS).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   box.innerHTML = `<div class="card-header"><div class="card-title"><i data-lucide="target"></i>Nota prevista (só questões reais)</div><span class="badge ${realN ? 'success' : 'warn'}">${realN} questões reais desde ${sinceTxt}</span></div>
-    <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">Prova de ${total} questões valendo 100 pontos (${(100 / (total || 1)).toFixed(1).replace('.', ',')} pts cada). Uma nota para cada cargo. Nota = seu % de acerto em <strong>questões reais</strong> de cada grupo (últimos ${c.windowDays} dias), pesado pelo nº de questões do grupo. Português, Matemática e os específicos de <em>ambos</em> contam nas duas; específicos <em>só ADM</em> ou <em>só Suporte</em> contam só na nota daquele cargo. <strong>Informática conta dentro de Específicos.</strong> Grupo ainda sem questões reais entra como <strong>25% (chute)</strong>.</p>
+    <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">Estimativa de nota (0 a 100 pontos) ponderada pelos pesos de cada matéria (referência Pré-Edital Prefeitura de Taiobeiras · COTEC/FADENOR). Nota = seu % de acerto em <strong>questões reais</strong> de cada matéria (últimos ${c.windowDays} dias), pesado pelo peso da matéria. Matéria ainda sem questões reais entra como <strong>25% (chute)</strong>.</p>
     <div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>Grupo</th><th>Questões na prova</th>${NOTA_CARGOS.map(([k, , s]) => `<th>Acerto ${s}</th>`).join('')}</tr></thead>
       <tbody>${NOTA_GROUPS.map(g => `<tr><td><strong>${g}</strong></td>
         <td><input class="input tabular" type="number" min="0" max="80" value="${c.w[g]}" style="width:64px;padding:5px 8px;" onchange="setNotaWeight('${g}',this.value)" /></td>
@@ -4681,13 +4681,12 @@ function buildNotaChart(canvasId, chartKey, lastN) {
   const lbls = nh.map(([d]) => d.slice(5).split('-').reverse().join('/'));
   charts[chartKey] = new Chart(el, { type: 'line',
     data: { labels: lbls, datasets: [
-      { label: 'Adm', data: nh.map(([, v]) => v.adm ? v.adm.nota : null), borderColor: '#E25C7A', backgroundColor: '#E25C7A', tension: 0.3, pointRadius: 3, borderWidth: 2.5, spanGaps: true, lastOnly: true, labelFmt: v => fmtNota(v) },
-      { label: 'Suporte', data: nh.map(([, v]) => v.sup ? v.sup.nota : null), borderColor: '#3B82F6', backgroundColor: '#3B82F6', tension: 0.3, pointRadius: 3, borderWidth: 2.5, spanGaps: true, lastOnly: true, labelFmt: v => fmtNota(v) },
-      { label: 'Meta 90', data: lbls.map(() => 90), borderColor: '#16A34A', borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5, noLabels: true },
+      { label: 'Nota Prevista', data: nh.map(([, v]) => v.adm ? v.adm.nota : null), borderColor: '#2E7D5B', backgroundColor: '#2E7D5B', tension: 0.3, pointRadius: 3, borderWidth: 2.5, spanGaps: true, lastOnly: true, labelFmt: v => fmtNota(v) },
+      { label: 'Meta 80', data: lbls.map(() => 80), borderColor: '#16A34A', borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5, noLabels: true },
       { label: 'Corte 50', data: lbls.map(() => 50), borderColor: '#DC2626', borderDash: [4, 4], pointRadius: 0, borderWidth: 1.5, noLabels: true } ] },
     plugins: [VALUE_LABELS],
     options: { responsive: true, maintainAspectRatio: false, layout: { padding: { top: 16, right: 14 } }, plugins: { legend: { position: 'bottom', labels: { color: txt, boxWidth: 12 } }, valueLabels: { color: txt },
-      tooltip: { callbacks: { afterLabel: ctx => { const v = nh[ctx.dataIndex][1][ctx.datasetIndex === 0 ? 'adm' : 'sup']; return ctx.datasetIndex < 2 && v ? `${v.nReal} questões reais na janela` : ''; } } } },
+      tooltip: { callbacks: { afterLabel: ctx => { const v = nh[ctx.dataIndex][1].adm; return ctx.datasetIndex === 0 && v ? `${v.nReal} questões reais na janela` : ''; } } } },
       scales: { x: { grid: { display: false }, ticks: { color: txt, maxRotation: 0, autoSkip: true } }, y: { min: 0, max: 100, grid: { color: grid }, ticks: { color: txt, stepSize: 25 } } } } });
 }
 /* Questões novas (sessões + banco) por dia e por matéria, para os gráficos */
@@ -4782,7 +4781,7 @@ function renderHomeLiveNumbers(isC) {
   const avg = valid.length ? valid.reduce((a, s) => a + s.ac / s.n * 100, 0) / valid.length : 0;
   set('hojeSimTot', fmtInt(sims.length)); set('hojeSimAvg', valid.length ? fmtPct(avg) : '—');
   const sb = document.getElementById('hojeSimBar'); if (sb) sb.style.width = avg.toFixed(1) + '%';
-  { const tn = computeNotas(getTodayISO()); set('hojeEvoDays', tn ? 'Adm ' + fmtNota(tn.adm && tn.adm.nota) + ' · Sup ' + fmtNota(tn.sup && tn.sup.nota) : 'sem questões reais ainda'); }
+  { const tn = computeNotas(getTodayISO()); set('hojeEvoDays', tn && tn.adm ? 'Nota ' + fmtNota(tn.adm.nota) + ' / 100' : 'sem questões reais ainda'); }
   const streak = getStudyStreak();
   const sbd = document.getElementById('heroStreakBadge');
   if (sbd) sbd.textContent = streak + (streak === 1 ? ' dia' : ' dias');
@@ -5042,12 +5041,12 @@ function accColor(p) { return p >= 80 ? '#16A34A' : (p >= 60 ? '#F59E0B' : '#DC2
 /* Acerto por assunto SÓ em questões reais: respostas no banco (questões de prova) + sessões registradas como reais */
 let matrixViewMode = 'assuntos';
 function _normMatrixSubj(s) {
-  return (s === 'Informática' || !s) ? 'Administração Pública' : s;
+  return SUBJ_COLORS[s] ? s : 'Administração Pública';
 }
 function getRealTopicRows(mode) {
   const m = mode || matrixViewMode || 'assuntos';
   const subjMinRaw = getCombinedSubjMin();
-  const subjMinMap = { 'Português': 0, 'Matemática': 0, 'Administração Pública': 0 };
+  const subjMinMap = { 'Português': 0, 'Matemática': 0, 'Informática': 0, 'Administração Pública': 0 };
   Object.entries(subjMinRaw).forEach(([k, v]) => {
     const ns = _normMatrixSubj(k);
     subjMinMap[ns] = (subjMinMap[ns] || 0) + (Number(v) || 0);
@@ -5056,8 +5055,8 @@ function getRealTopicRows(mode) {
   const qm = {}; getAllQuestions().forEach(q => { qm[q.id] = q; });
   const custom = new Set((state.customQuestions || []).map(q => q.id));
 
-  // Totais reais consolidados por matéria (SETEC: Português, Matemática, Específicos — com Informática dentro de Específicos)
-  const byS = { 'Português': { n: 0, a: 0 }, 'Matemática': { n: 0, a: 0 }, 'Administração Pública': { n: 0, a: 0 } };
+  // Totais reais consolidados por matéria (Taiobeiras: 4 matérias independentes)
+  const byS = { 'Português': { n: 0, a: 0 }, 'Matemática': { n: 0, a: 0 }, 'Informática': { n: 0, a: 0 }, 'Administração Pública': { n: 0, a: 0 } };
   const acc = {}; const g = tid => acc[tid] || (acc[tid] = { n: 0, a: 0 });
 
   Object.entries(state.solvedQIds || {}).forEach(([id, v]) => {
@@ -5134,8 +5133,8 @@ function getSubjMinFor(period) {
     const from = period === 'hoje' ? getTodayISO() : getWeekStartISO();
     map = {}; [...getEffRealSessions(), ...(state.customSessions || []).filter(isSetecEntry)].forEach(s => { if ((s.date || '') >= from) map[s.subj || 'Geral'] = (map[s.subj || 'Geral'] || 0) + (Number(s.min) || 0); });
   }
-  const out = { 'Português': 0, 'Matemática': 0, 'Administração Pública': 0, outros: 0 };
-  Object.entries(map).forEach(([k, v]) => { const g = k === 'Informática' ? 'Administração Pública' : k; if (g in out && g !== 'outros') out[g] += v; else out.outros += v; });
+  const out = { 'Português': 0, 'Matemática': 0, 'Informática': 0, 'Administração Pública': 0, outros: 0 };
+  Object.entries(map).forEach(([k, v]) => { if (k in out && k !== 'outros') out[k] += v; else out.outros += v; });
   return out;
 }
 function renderSubjHoursRows() {
@@ -5148,24 +5147,24 @@ function renderSubjHoursRows() {
       </div>
       <div style="height:12px;border-radius:99px;background:var(--bar-track);overflow:hidden;"><div style="height:100%;width:${(m[s] / max * 100).toFixed(1)}%;background:${col};border-radius:99px;"></div></div>
     </div>`).join('')
-    + `<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:8px;"><span>Total${m.outros ? ` (inclui ${fmtHM(Math.round(m.outros))} sem matéria)` : ''} · Informática conta em Específicos</span><strong class="tabular" style="color:var(--text);white-space:nowrap;">${fmtHM(Math.round(total))}</strong></div>`;
+    + `<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:8px;"><span>Total${m.outros ? ` (inclui ${fmtHM(Math.round(m.outros))} sem matéria)` : ''}</span><strong class="tabular" style="color:var(--text);white-space:nowrap;">${fmtHM(Math.round(total))}</strong></div>`;
 }
 function renderSubjAccRows() {
-  const sq = getCombinedSubjQ(), g = { 'Português': [0, 0], 'Matemática': [0, 0], 'Administração Pública': [0, 0] };
-  Object.entries(sq).forEach(([k, v]) => { const s = k === 'Informática' ? 'Administração Pública' : k; if (g[s]) { g[s][0] += v[0]; g[s][1] += v[1]; } });
-  const from = getLastNDaysISO(7)[0], rec = { 'Português': [0, 0], 'Matemática': [0, 0], 'Administração Pública': [0, 0] };
+  const sq = getCombinedSubjQ(), g = { 'Português': [0, 0], 'Matemática': [0, 0], 'Informática': [0, 0], 'Administração Pública': [0, 0] };
+  Object.entries(sq).forEach(([k, v]) => { if (g[k]) { g[k][0] += v[0]; g[k][1] += v[1]; } });
+  const from = getLastNDaysISO(7)[0], rec = { 'Português': [0, 0], 'Matemática': [0, 0], 'Informática': [0, 0], 'Administração Pública': [0, 0] };
   (state.qLog || []).filter(isSetecEntry).forEach(e => { const s = e.subj; if (rec[s] && e.d >= from) { rec[s][0] += e.a; rec[s][1] += e.n; } });
   const colr = p => p >= 80 ? '#16A34A' : (p >= 60 ? '#F59E0B' : '#DC2626');
-  return SUBJ3.map(([s, col]) => { const [a, n] = g[s], p = n ? Math.round(a / n * 100) : 0, [ra, rn] = rec[s], rp = rn ? Math.round(ra / rn * 100) : null;
+  return SUBJ3.map(([s, col]) => { const [a, n] = g[s] || [0, 0], p = n ? Math.round(a / n * 100) : 0, [ra, rn] = rec[s] || [0, 0], rp = rn ? Math.round(ra / rn * 100) : null;
     return `<div style="margin:10px 0 14px;">
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;gap:8px;">
         <span style="font-weight:700;font-size:13.5px;"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${col};margin-right:6px;"></span>${s}</span>
         <strong class="tabular" style="font-size:17px;color:${colr(p)};">${n ? p + '%' : '—'}</strong>
       </div>
-      <div style="position:relative;height:12px;border-radius:99px;background:var(--bar-track);overflow:hidden;"><div style="height:100%;width:${p}%;background:${colr(p)};border-radius:99px;"></div><div title="Meta 90%" style="position:absolute;top:0;bottom:0;left:90%;width:2px;background:var(--text);opacity:.35;"></div></div>
+      <div style="position:relative;height:12px;border-radius:99px;background:var(--bar-track);overflow:hidden;"><div style="height:100%;width:${p}%;background:${colr(p)};border-radius:99px;"></div><div title="Meta 80%" style="position:absolute;top:0;bottom:0;left:80%;width:2px;background:var(--text);opacity:.35;"></div></div>
       <div class="tabular" style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-muted);margin-top:4px;"><span>${n.toLocaleString('pt-BR')} questões · ${a.toLocaleString('pt-BR')} certas · ${(n - a).toLocaleString('pt-BR')} erradas</span><span>${rp == null ? '' : `últimos 7 dias: <strong style="color:${colr(rp)};">${rp}%</strong> (${rn} q)`}</span></div>
     </div>`; }).join('')
-    + '<div style="font-size:11.5px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:8px;">Tracinho = meta de 90% · Informática conta em Específicos</div>';
+    + '<div style="font-size:11.5px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:8px;">Tracinho = meta de 80% · 4 matérias do pré-edital de Taiobeiras</div>';
 }
 
 
@@ -5302,18 +5301,18 @@ function renderAnalytics() {
         <div style="font-size:12.5px;font-weight:700;">${nome}</div>
         <div class="font-display tabular" style="font-size:34px;font-weight:800;line-height:1.15;color:${col};">${fmtNota(n)}<span style="font-size:14px;color:var(--text-muted);font-weight:600;"> / 100</span></div>
         <div style="position:relative;height:10px;border-radius:99px;background:var(--bar-track);overflow:hidden;margin:4px 0 3px;"><div style="height:100%;width:${n || 0}%;background:${col};border-radius:99px;"></div><div style="position:absolute;top:0;bottom:0;left:90%;width:2px;background:var(--text);opacity:.4;"></div><div style="position:absolute;top:0;bottom:0;left:50%;width:2px;background:#DC2626;opacity:.5;"></div></div>
-        <div style="font-size:11px;color:var(--text-muted);">${n == null ? 'sem questões reais ainda' : (n >= 90 ? 'meta 90 batida 🎉' : `faltam ${fmtNota(Math.round((90 - n) * 10) / 10)} pts para a meta 90`)}</div></div>`; };
+        <div style="font-size:11px;color:var(--text-muted);">${n == null ? 'sem questões reais ainda' : (n >= 80 ? 'meta 80 batida 🎉' : `faltam ${fmtNota(Math.round((80 - n) * 10) / 10)} pts para a meta 80`)}</div></div>`; };
     box.innerHTML = `
       <div class="card" style="padding:16px 18px;margin-bottom:14px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;">
         <div>${lbl('Tempo de estudo acumulado')}<div class="font-display tabular" style="font-size:38px;font-weight:800;line-height:1.1;">${fmtHM(Math.round(totG))}</div></div>
-        <div style="border-left:1px solid var(--border);padding-left:18px;"><div style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Esta semana</div><div class="font-display tabular" style="font-size:22px;font-weight:800;">${fmtHM(Math.round(wkG))}</div></div>
-        <div style="border-left:1px solid var(--border);padding-left:18px;"><div style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Hoje <span style="font-weight:500;">(meta 6h)</span></div><div class="font-display tabular" style="font-size:22px;font-weight:800;color:${tdG >= 360 ? '#16A34A' : 'var(--text)'};">${fmtHM(Math.round(tdG))}</div></div>
+        <div style="border-left:1px solid var(--border);padding-left:18px;"><div style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Esta semana <span style="font-weight:500;">(meta 6h)</span></div><div class="font-display tabular" style="font-size:22px;font-weight:800;color:${wkG >= 360 ? '#16A34A' : 'var(--text)'};">${fmtHM(Math.round(wkG))}</div></div>
+        <div style="border-left:1px solid var(--border);padding-left:18px;"><div style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Hoje <span style="font-weight:500;">(meta 2h)</span></div><div class="font-display tabular" style="font-size:22px;font-weight:800;color:${tdG >= 120 ? '#16A34A' : 'var(--text)'};">${fmtHM(Math.round(tdG))}</div></div>
         <div style="border-left:1px solid var(--border);padding-left:18px;"><div style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Sequência</div><div class="font-display tabular" style="font-size:22px;font-weight:800;">${getStudyStreak()} dias</div></div>
       </div>
       <div class="grid-2" style="margin-bottom:14px;">
         <div class="card">
-          <div class="card-header"><div><div class="card-title">Nota prevista · só questões reais</div><div style="font-size:11px;color:var(--text-muted);">Prova de 100 pts · meta 90 · tracinho vermelho = corte 50</div></div></div>
-          <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px;">${notaBox('adm', 'Administrativo (Taiobeiras)')}${notaBox('sup', 'Agente de Suporte Técnico')}</div>
+          <div class="card-header"><div><div class="card-title">Nota prevista · só questões reais</div><div style="font-size:11px;color:var(--text-muted);">Prova de 100 pts · meta 80 · tracinho vermelho = corte 50</div></div></div>
+          <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px;">${notaBox('adm', 'Administrativo (Taiobeiras)')}</div>
           <div class="chart-box" style="height:220px;"><canvas id="chartAna2"></canvas></div>
         </div>
         <div class="card">
@@ -5348,10 +5347,10 @@ function renderAnalytics() {
       <div class="card" style="margin-bottom:14px;">
         <div class="card-header" style="flex-wrap:wrap;gap:8px;">
           <div><div class="card-title">Matriz esforço × retorno · questões reais</div>
-          <div style="font-size:11.5px;color:var(--text-muted);">→ horas estudadas · ↑ % de acerto em questões reais (SETEC: Português, Matemática e Específicos c/ Informática) · <strong>NEGRITO = Geral da matéria</strong></div></div>
+          <div style="font-size:11.5px;color:var(--text-muted);">→ horas estudadas · ↑ % de acerto em questões reais (Taiobeiras: 4 matérias) · <strong>NEGRITO = Geral da matéria</strong></div></div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <button class="btn ${matrixViewMode==='assuntos'?'btn-primary':'btn-outline'} btn-sm" style="padding:4px 10px;font-size:11.5px;" onclick="matrixViewMode='assuntos';renderAnalytics();">Assuntos + Gerais</button>
-            <button class="btn ${matrixViewMode==='materias'?'btn-primary':'btn-outline'} btn-sm" style="padding:4px 10px;font-size:11.5px;" onclick="matrixViewMode='materias';renderAnalytics();">Só Gerais (3 matérias)</button>
+            <button class="btn ${matrixViewMode==='materias'?'btn-primary':'btn-outline'} btn-sm" style="padding:4px 10px;font-size:11.5px;" onclick="matrixViewMode='materias';renderAnalytics();">Só Gerais (4 matérias)</button>
             <span class="badge ${withData.length ? 'primary' : 'warn'}">${withData.length} item(ns)</span>
           </div>
         </div>
@@ -5478,9 +5477,9 @@ function renderAnalytics() {
         labels = mos.map(k => mn[Number(k.slice(5)) - 1] + '/' + k.slice(2, 4));
         mins = mos.map(k => mo[k]);
       }
-      const goal = tempoPeriod === 'dia' ? 6 : null;
+      const goal = tempoPeriod === 'dia' ? 2 : null;
       const ds = [{ label: 'Horas', data: mins.map(m => +(m / 60).toFixed(2)), backgroundColor: mins.map(m => goal && m >= goal * 60 ? '#16A34A' : c1), borderRadius: 8, labelFmt: v => fmtHShort(Math.round(v * 60)) }];
-      if (goal) ds.push({ type: 'line', label: 'Meta 6h', data: labels.map(() => goal), borderColor: '#16A34A', borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5, noLabels: true });
+      if (goal) ds.push({ type: 'line', label: 'Meta 2h', data: labels.map(() => goal), borderColor: '#16A34A', borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5, noLabels: true });
       charts.ana1 = new Chart(document.getElementById('chartAna1'), {
         type: 'bar', data: { labels, datasets: ds }, plugins: [VALUE_LABELS],
         options: { responsive:true, maintainAspectRatio:false, layout:{ padding:{ top:18 } },
@@ -5532,7 +5531,7 @@ function renderAnalytics() {
           ${rows.map(r => `<div style="margin:6px 0 16px;">
             <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${r.col};margin-right:6px;"></span>${r.s} <span style="font-weight:500;color:var(--text-muted);font-size:11.5px;">· ${r.nT} assuntos</span></div>
             ${bar('Assuntos estudados', r.est, '#F59E0B')}${bar('Dominado ou bom', r.dom, r.col)}${bar('Acerto em questões', r.acc, accColor(r.acc))}</div>`).join('')}
-          <div style="font-size:11.5px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:8px;">Informática conta em Específicos</div>
+          <div style="font-size:11.5px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:8px;">4 matérias independentes do pré-edital de Taiobeiras</div>
         </div>
         <div class="card">
           <div class="card-header"><div class="card-title">Onde estão os próximos pontos (edital)</div></div>
@@ -6151,7 +6150,7 @@ function openTopicActionModal(tid) {
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
       <div>
-        <div style="font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.04em;">${t.exam || 'SETEC'} · ${t.subj}</div>
+        <div style="font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.04em;">${t.exam || 'TAIOBEIRAS'} · ${t.subj}</div>
         <h3 style="font-size:18px;margin-top:2px;">${t.name}</h3>
       </div>
       <button class="badge ${t.studied?'success':'neutral'}" style="border:none;cursor:pointer;padding:6px 10px;" onclick="toggleTopicStudied('${t.id}');openTopicActionModal('${t.id}');">${t.studied?'✓ Estudado':'Marcar como estudado'}</button>
@@ -6337,16 +6336,16 @@ function renderMapaEdital() {
         <div class="prog-track surface" style="margin-top:8px;"><div class="prog-fill green" style="width:${pct}%;"></div></div>
       </div>
       <div class="card" style="padding:14px 16px;border-left:4px solid var(--danger);">
-        <div style="font-size:11px;font-weight:700;color:var(--danger);text-transform:uppercase;">⚠ Não estude isto (fora do edital)</div>
+        <div style="font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;">💡 Estratégia linear (Taiobeiras)</div>
         <div style="font-size:12px;margin-top:5px;line-height:1.45;">
-          • <strong>Legislação municipal da SETEC</strong> (Lei 4.369/1974 e decretos) é só de Fiscalização.<br>
-          • <strong>Equação do 2º grau</strong> não está no edital (só 1º grau).
+          • <strong>Português vale 50% da prova</strong> (10 questões · peso 5) — prioridade máxima.<br>
+          • Comece sempre pelos <strong>assuntos base (★)</strong> antes de avançar nos mais difíceis.
         </div>
       </div>
       <div class="card" style="padding:14px 16px;border-left:4px solid var(--primary);">
         <div style="font-size:11px;font-weight:700;color:var(--primary);text-transform:uppercase;">🎯 Lacunas prioritárias (★★★)</div>
         <div style="font-size:12px;margin-top:5px;line-height:1.45;">
-          <strong>${topGapBlocks.length} blocos ★★★</strong> ainda têm itens em branco. Regra do dia: <strong>1 bloco Port/Mat + 1 Específico + questões reais</strong> (meta: 36/40).
+          <strong>${topGapBlocks.length} blocos ★★★</strong> ainda têm itens em branco. Regra do dia: <strong>2h (1 bloco de teoria + questões reais)</strong> · meta semanal 6h.
         </div>
       </div>
     </div>
@@ -6373,7 +6372,7 @@ function renderMapaEdital() {
       ${mapaShowPriorities ? `
         <div class="grid-2" style="gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
           <div>
-            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Prioridade: onde estão os pontos (SETEC / INDEPAC)</div>
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Prioridade: onde estão os pontos (Taiobeiras · COTEC/FADENOR)</div>
             <div style="display:flex;flex-direction:column;gap:5px;">
               ${MAPA_PRIORITIES.map(x => `<div style="display:flex;gap:8px;align-items:flex-start;font-size:12px;padding:6px 8px;border-radius:8px;background:var(--surface-2);"><span class="badge primary" style="min-width:24px;justify-content:center;">${x.p}</span><div><strong>${x.assunto}</strong><div style="color:var(--text-muted);font-size:11px;">${x.motivo}</div></div></div>`).join('')}
             </div>
@@ -6537,7 +6536,7 @@ function buildSimCharts(){
   const x2=document.getElementById('chartSimSubj'), ks=SUBJ3.map(([k])=>k);
   if(x2){ const sq=getCombinedSubjQ(), g={}; Object.entries(sq).forEach(([k,[a,f]])=>{const s=k; const x=g[s]||(g[s]=[0,0]); x[0]+=a; x[1]+=f;}); const pv=ks.map(k=>{const[a,f]=g[k]||[0,0];return f?Math.round(a/f*100):0;}); charts.simSubj=new Chart(x2,{type:'bar',data:{labels:ks,datasets:[{data:pv,backgroundColor:SUBJ3.map(([,c])=>c),borderRadius:8,barPercentage:0.55,labelFmt:x=>x+'%'},{type:'line',data:ks.map(()=>90),borderColor:'#16A34A',borderDash:[6,4],pointRadius:0,borderWidth:1.5,noLabels:true}]},plugins:[VALUE_LABELS],options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:18}},plugins:{legend:{display:false},valueLabels:{color:txt},tooltip:{callbacks:{label:ctx=>ctx.datasetIndex?'Meta 90%':ctx.raw+'% de acerto'}}},scales:{x:{grid:{display:false},ticks:{color:txt}},y:{min:0,max:100,grid:{color:grid},ticks:{color:txt,callback:x=>x+'%'}}}}}); }
 }
-function openAddSimModal(){ openModal(`<h3 style="font-size:17px;margin-bottom:12px;">Cadastrar simulado externo</h3><input class="input" id="nsName" placeholder="Nome (ex.: Simulado INDEPAC #04)" style="margin-bottom:8px;" /><div class="grid-2" style="gap:8px;margin-bottom:8px;"><select class="select-box" id="nsType"><option value="Simulado">Simulado</option><option value="Prova real">Prova real</option></select><input class="input" id="nsBanca" placeholder="Banca (ex.: INDEPAC)" value="INDEPAC" /></div><div class="grid-3" style="gap:8px;margin-bottom:14px;"><input class="input" type="date" id="nsDate" value="${getTodayISO()}" /><input class="input" type="number" id="nsN" value="40" placeholder="Questões" /><input class="input" type="number" id="nsA" value="32" placeholder="Acertos" /></div><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="state.customSims.unshift({id:'cs'+Date.now(),name:document.getElementById('nsName').value||'Simulado',date:document.getElementById('nsDate').value,n:Number(document.getElementById('nsN').value)||40,ac:Number(document.getElementById('nsA').value)||0,banca:document.getElementById('nsBanca').value||'Externo',type:document.getElementById('nsType').value||'Simulado'});saveState();closeModal();renderSimulados();buildSimCharts();showToast('Simulado salvo!');">Salvar</button></div>`); }
+function openAddSimModal(){ openModal(`<h3 style="font-size:17px;margin-bottom:12px;">Cadastrar simulado externo</h3><input class="input" id="nsName" placeholder="Nome (ex.: Simulado Taiobeiras #01)" style="margin-bottom:8px;" /><div class="grid-2" style="gap:8px;margin-bottom:8px;"><select class="select-box" id="nsType"><option value="Simulado">Simulado</option><option value="Prova real">Prova real</option></select><input class="input" id="nsBanca" placeholder="Banca (ex.: COTEC/FADENOR)" value="COTEC/FADENOR" /></div><div class="grid-3" style="gap:8px;margin-bottom:14px;"><input class="input" type="date" id="nsDate" value="${getTodayISO()}" /><input class="input" type="number" id="nsN" value="25" placeholder="Questões" /><input class="input" type="number" id="nsA" value="20" placeholder="Acertos" /></div><div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="state.customSims.unshift({id:'cs'+Date.now(),name:document.getElementById('nsName').value||'Simulado',date:document.getElementById('nsDate').value,n:Number(document.getElementById('nsN').value)||25,ac:Number(document.getElementById('nsA').value)||0,banca:document.getElementById('nsBanca').value||'Externo',type:document.getElementById('nsType').value||'Simulado'});saveState();closeModal();renderSimulados();buildSimCharts();showToast('Simulado salvo!');">Salvar</button></div>`); }
 
 /* ==================== MONTAR SIMULADO DO BANCO & MODO PROVA ==================== */
 let simExam = null;
@@ -6632,7 +6631,7 @@ function openBuildSimModal() {
     <div style="display:flex;flex-direction:column;gap:12px;">
       <div>
         <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">Nome do simulado</label>
-        <input class="input" id="sbTitle" value="Simulado Banco — ${todayBR}" placeholder="Ex.: Simulado SETEC #01" />
+        <input class="input" id="sbTitle" value="Simulado Banco — ${todayBR}" placeholder="Ex.: Simulado Taiobeiras #01" />
       </div>
       <div>
         <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">Tipo de prova</label>
